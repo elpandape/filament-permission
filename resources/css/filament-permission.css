@@ -1,0 +1,635 @@
+/*
+ * Filament's panel stylesheet ships purged to the classes its own views reference: Tailwind
+ * utilities and any class this package invents render unstyled without this file.
+ */
+
+/*
+ * `Text::make()` renders an inline-block `span`, so an `auto-fit` grid inside one resolves
+ * to a single column.
+ */
+.fi-sc-text:has(> .fp-bands),
+.fi-sc-text:has(> .fp-single-rows),
+.fi-sc-text:has(> .fp-summary),
+.fi-sc-text:has(> .fp-legend),
+.fi-sc-text:has(> .fp-grid-scroll),
+.fi-sc-text:has(> .fp-grid-row) {
+    display: block;
+    inline-size: 100%;
+}
+
+/*
+ * `Text` tints its content a muted grey and everything below resolves against
+ * `currentColor`. `.dark` is Filament's own root class.
+ */
+.fp-bands,
+.fp-single-rows,
+.fp-summary-name,
+.fp-summary-count,
+.fp-scope-count,
+.fp-grid-scroll,
+.fp-grid-row {
+    color: var(--gray-950);
+}
+
+.dark .fp-bands,
+.dark .fp-single-rows,
+.dark .fp-summary-name,
+.dark .fp-summary-count,
+.dark .fp-scope-count,
+.dark .fp-grid-scroll,
+.dark .fp-grid-row {
+    color: var(--gray-50);
+}
+
+.fp-scope-read {
+    --fp-scope: var(--gray-400);
+}
+
+.fp-scope-write {
+    --fp-scope: var(--info-500);
+}
+
+.fp-scope-remove {
+    --fp-scope: var(--warning-500);
+}
+
+.fp-scope-destroy {
+    --fp-scope: var(--danger-500);
+}
+
+.fp-scope-other {
+    --fp-scope: var(--gray-500);
+}
+
+.fp-bands {
+    display: flex;
+    flex-direction: column;
+    gap: 0.875rem;
+}
+
+.fp-band {
+    border-inline-start: 2px solid var(--fp-scope);
+    padding-inline-start: 0.75rem;
+}
+
+.fp-band-remove,
+.fp-band-destroy {
+    border-inline-start-width: 3px;
+}
+
+.fp-band-other {
+    border-inline-start-style: dashed;
+}
+
+.fp-band-label {
+    font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+    font-size: 0.625rem;
+    letter-spacing: 0.12em;
+    line-height: 1.4;
+    text-transform: uppercase;
+    color: var(--gray-500);
+    margin-block-end: 0.375rem;
+}
+
+.fp-band-destroy .fp-band-label {
+    color: var(--danger-500);
+}
+
+.fp-band-rows {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+    gap: 0.125rem 0.75rem;
+}
+
+.fp-row {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    min-block-size: 1.9rem;
+    padding: 0.3rem 0.35rem;
+    border-radius: 0.375rem;
+    font-size: 0.8125rem;
+}
+
+.fp-row-input {
+    cursor: pointer;
+}
+
+.fp-row-input:hover {
+    background-color: color-mix(in oklab, currentColor 6%, transparent);
+}
+
+.fp-row input[type="checkbox"] {
+    flex: none;
+    inline-size: 1rem;
+    block-size: 1rem;
+    margin: 0;
+    accent-color: var(--primary-600);
+    cursor: pointer;
+}
+
+.fp-row input[type="checkbox"]:disabled {
+    cursor: default;
+}
+
+.fp-row-label {
+    opacity: 0.75;
+}
+
+.fp-row input[type="checkbox"]:checked ~ .fp-row-label,
+.fp-row-granted .fp-row-label {
+    opacity: 1;
+    font-weight: 500;
+}
+
+.fp-dot {
+    flex: none;
+    inline-size: 0.9375rem;
+    block-size: 0.9375rem;
+    border-radius: 9999px;
+    box-shadow: inset 0 0 0 1.5px color-mix(in oklab, currentColor 22%, transparent);
+}
+
+.fp-dot-on {
+    background-color: var(--fp-scope);
+    box-shadow: 0 0 0 3px color-mix(in oklab, var(--fp-scope) 18%, transparent);
+}
+
+.fp-row-denied .fp-row-label {
+    opacity: 0.45;
+}
+
+/* Matches Filament's compact section padding and drifts silently if that changes. */
+.fp-card-actions {
+    display: flex;
+    justify-content: flex-end;
+    margin-block-start: 0.875rem;
+    padding-block-start: 1.5rem;
+    border-block-start: 1px solid color-mix(in oklab, currentColor 10%, transparent);
+}
+
+/*
+ * The card id lands on the schema component's wrapper, not on the `section`: written as a
+ * direct child this selector matches nothing and fails silently.
+ */
+[id^="permission-card-"] > .fi-section > .fi-section-header {
+    align-items: center;
+}
+
+/*
+ * Fixed flex bases, never `grid-template-columns` with `repeat(var(…))`: a track list that
+ * fails to substitute collapses the whole grid into one column and nothing reports it.
+ */
+.fp-grid-row {
+    --fp-lead: 13.5rem;
+    --fp-cell: 3.5rem;
+    display: flex;
+    align-items: stretch;
+    inline-size: max-content;
+    min-inline-size: 100%;
+}
+
+.fp-grid-scroll,
+[id^="permission-card-grid-"] .fi-section-content {
+    overflow-x: auto;
+}
+
+.fp-grid-row:not(.fp-grid-head) {
+    border-block-start: 1px solid color-mix(in oklab, currentColor 8%, transparent);
+}
+
+.fp-grid-lead {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex: 0 0 var(--fp-lead);
+    min-inline-size: 0;
+    padding: 0.4rem 0.75rem 0.4rem 0.15rem;
+}
+
+.fp-grid-head .fp-grid-lead {
+    align-items: flex-end;
+}
+
+.fp-grid-ident {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    min-inline-size: 0;
+}
+
+.fp-grid-name,
+.fp-grid-key {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.fp-grid-name {
+    font-size: 0.8125rem;
+    font-weight: 500;
+    line-height: 1.3;
+}
+
+.fp-grid-key {
+    font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+    font-size: 0.6875rem;
+    line-height: 1.3;
+    color: var(--gray-500);
+}
+
+.fp-grid-tally {
+    flex: none;
+    font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+    font-size: 0.75rem;
+    color: var(--gray-500);
+}
+
+.fp-grid-actions {
+    flex: none;
+    display: flex;
+    align-items: center;
+}
+
+.fp-grid-caption {
+    font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+    font-size: 0.625rem;
+    letter-spacing: 0.12em;
+    line-height: 1.4;
+    text-transform: uppercase;
+    color: var(--gray-500);
+}
+
+.fp-grid-caption-end {
+    margin-inline-start: auto;
+}
+
+.fp-col-group {
+    display: flex;
+    flex: var(--fp-group-cols) 0 calc(var(--fp-group-cols) * var(--fp-cell));
+    border-inline-start: 1px solid color-mix(in oklab, var(--fp-scope) 35%, transparent);
+}
+
+.fp-col-group.fp-scope-remove,
+.fp-col-group.fp-scope-destroy {
+    border-inline-start-width: 3px;
+}
+
+.fp-col-group.fp-scope-other {
+    border-inline-start-style: dashed;
+}
+
+.fp-grid-head .fp-col-group {
+    flex-direction: column;
+    justify-content: flex-end;
+}
+
+.fp-col-scope {
+    font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+    font-size: 0.625rem;
+    letter-spacing: 0.12em;
+    line-height: 1.4;
+    text-transform: uppercase;
+    color: var(--gray-500);
+    padding: 0 0.35rem 0.25rem;
+}
+
+.fp-grid-head .fp-scope-destroy .fp-col-scope {
+    color: var(--danger-500);
+}
+
+.fp-col-row {
+    display: flex;
+    align-items: stretch;
+}
+
+.fp-col {
+    display: flex;
+    flex: 1 1 0;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.15rem;
+    min-inline-size: 0;
+    padding: 0.25rem 0.15rem 0.45rem;
+    text-align: center;
+}
+
+.fp-col-name {
+    font-size: 0.6875rem;
+    line-height: 1.15;
+    color: var(--gray-500);
+}
+
+.fp-col-bulk {
+    font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+    font-size: 0.5625rem;
+    letter-spacing: 0.06em;
+    line-height: 1.4;
+    text-transform: uppercase;
+    padding: 0 0.3rem;
+    border-radius: 0.25rem;
+    border: 1px solid color-mix(in oklab, var(--fp-scope) 45%, transparent);
+    color: var(--fp-scope);
+}
+
+.fp-cell {
+    display: flex;
+    flex: 1 1 0;
+    align-items: center;
+    justify-content: center;
+    min-inline-size: 0;
+    padding: 0.35rem 0;
+}
+
+.fp-cell-granted,
+label.fp-cell:has(input[type="checkbox"]:checked) {
+    background-color: color-mix(in oklab, var(--fp-scope) 10%, transparent);
+    border-radius: 0.375rem;
+}
+
+label.fp-cell {
+    cursor: pointer;
+    border-radius: 0.375rem;
+}
+
+label.fp-cell:hover {
+    background-color: color-mix(in oklab, currentColor 8%, transparent);
+}
+
+/*
+ * Filament nudges a checkbox inside one of its options down to meet a label; a cell has no
+ * label, and this selector must outweigh the three classes carrying that nudge.
+ */
+.fi-fo-checkbox-list .fp-cell input[type="checkbox"] {
+    flex: none;
+    inline-size: 1rem;
+    block-size: 1rem;
+    margin: 0;
+    accent-color: var(--primary-600);
+    cursor: pointer;
+}
+
+.fi-fo-checkbox-list .fp-cell input[type="checkbox"]:disabled {
+    cursor: default;
+}
+
+.fp-cell-void {
+    color: var(--gray-400);
+    font-size: 0.75rem;
+}
+
+.fp-single-rows {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+    gap: 0.125rem 1.25rem;
+}
+
+/* On the edit screen Filament's field wrapper sits between the grid and each row. */
+.fi-fo-field:has(> .fp-single-row) {
+    display: contents;
+}
+
+.fp-single-row {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    min-block-size: 2rem;
+    padding: 0.35rem;
+    border-radius: 0.375rem;
+    font-size: 0.8125rem;
+}
+
+label.fp-single-row {
+    cursor: pointer;
+}
+
+label.fp-single-row:hover {
+    background-color: color-mix(in oklab, currentColor 6%, transparent);
+}
+
+.fp-single-row input[type="checkbox"] {
+    flex: none;
+    inline-size: 1rem;
+    block-size: 1rem;
+    margin: 0;
+    accent-color: var(--primary-600);
+    cursor: pointer;
+}
+
+.fp-single-name {
+    opacity: 0.8;
+}
+
+.fp-single-row input[type="checkbox"]:checked ~ .fp-single-name,
+.fp-row-granted .fp-single-name {
+    opacity: 1;
+    font-weight: 500;
+}
+
+.fp-row-denied .fp-single-name {
+    opacity: 0.45;
+}
+
+.fp-single-key {
+    font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+    font-size: 0.6875rem;
+    color: var(--gray-500);
+    margin-inline-start: auto;
+    padding-inline-start: 1rem;
+    white-space: nowrap;
+}
+
+.fp-single-ability {
+    font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+    font-size: 0.625rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 0.05rem 0.35rem;
+    border-radius: 0.25rem;
+    border: 1px solid color-mix(in oklab, var(--fp-scope) 45%, transparent);
+    color: var(--fp-scope);
+    white-space: nowrap;
+}
+
+.fp-bar {
+    display: flex;
+    align-items: flex-end;
+    gap: 0.375rem;
+}
+
+.fp-bar-group {
+    display: flex;
+    gap: 2px;
+}
+
+.fp-seg {
+    inline-size: 5px;
+    block-size: 14px;
+    border-radius: 1px;
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--fp-scope) 22%, transparent);
+}
+
+.fp-seg-on {
+    background-color: var(--fp-scope);
+    box-shadow: none;
+}
+
+.fp-bar-lg {
+    gap: 0.5rem;
+}
+
+.fp-bar-lg .fp-bar-group {
+    gap: 3px;
+}
+
+.fp-bar-lg .fp-seg {
+    inline-size: 7px;
+    block-size: 20px;
+    border-radius: 2px;
+}
+
+.fp-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.375rem 1rem;
+    font-size: 0.75rem;
+    color: var(--gray-500);
+}
+
+.fp-legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+}
+
+.fp-legend-swatch {
+    inline-size: 0.75rem;
+    block-size: 3px;
+    border-radius: 2px;
+    background-color: var(--fp-scope);
+}
+
+.fp-legend-other .fp-legend-swatch {
+    background-color: transparent;
+    border-block-start: 2px dashed var(--fp-scope);
+}
+
+.fp-legend-name {
+    font-weight: 500;
+    opacity: 0.85;
+}
+
+.fp-summary {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem 1.5rem;
+}
+
+.fp-summary-name {
+    font-size: 1.375rem;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    line-height: 1.2;
+}
+
+.fp-summary-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    margin-block-start: 0.375rem;
+    font-size: 0.75rem;
+    color: var(--gray-500);
+}
+
+.fp-chip {
+    font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+    font-size: 0.6875rem;
+    padding: 0.1rem 0.45rem;
+    border-radius: 0.375rem;
+    border: 1px solid color-mix(in oklab, currentColor 20%, transparent);
+}
+
+.fp-summary-tally {
+    text-align: end;
+    flex: none;
+}
+
+.fp-summary-count {
+    font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+    font-size: 1.5rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+}
+
+.fp-summary-count small {
+    font-size: 1rem;
+    font-weight: 400;
+    opacity: 0.5;
+}
+
+.fp-summary-caption {
+    font-size: 0.75rem;
+    color: var(--gray-500);
+}
+
+.fp-scopes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem 1.75rem;
+}
+
+.fp-scope {
+    min-inline-size: 4.75rem;
+}
+
+.fp-scope-count {
+    font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+    font-size: 1.375rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+}
+
+.fp-scope-count small {
+    font-size: 0.8125rem;
+    font-weight: 400;
+    opacity: 0.5;
+}
+
+.fp-scope-label {
+    font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+    font-size: 0.625rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--gray-500);
+    margin-block-start: 0.25rem;
+}
+
+.fp-scope-rule {
+    display: block;
+    inline-size: 2rem;
+    block-size: 3px;
+    border-radius: 2px;
+    background-color: var(--fp-scope);
+    margin-block-start: 0.375rem;
+}
+
+.fp-scope-empty .fp-scope-count {
+    color: var(--gray-500);
+}
+
+.fp-scope-empty .fp-scope-rule {
+    background-color: transparent;
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--fp-scope) 45%, transparent);
+}
+
+.fp-scope-other .fp-scope-rule {
+    background-color: transparent;
+    block-size: 0;
+    border-block-start: 2px dashed var(--fp-scope);
+}

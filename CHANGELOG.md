@@ -1,0 +1,82 @@
+# Changelog
+
+All notable changes to `elpandape/filament-permission` will be documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+
+## [1.0.0] - 2026-08-09
+
+First release. Roles and permissions for Filament 5 on top of `spatie/laravel-permission` 8.
+
+### Added
+
+- `PanelDiscovery`, which walks a panel's registered Resources, Pages and Widgets and builds a
+  `PermissionCatalog` of `Entity → Ability[]` with no queries and without instantiating a single
+  component.
+- `PermissionKey::for()` as the only place the permission name format lives — `entity.ability`,
+  entity first — replaceable through the `key` closure in the configuration.
+- `filament-permission:sync`, the only command that writes permissions: it creates what is missing
+  with a bulk `insert`, reports orphans, and deletes them only under `--prune`. `--check` writes
+  nothing and exits non-zero when the catalogue and the database have diverged; `--panel=` picks a
+  panel other than the default.
+- Authorization for three surfaces: `ResourcePolicy` for Resources, and the `AuthorizesPage` and
+  `AuthorizesWidget` traits for Pages and Widgets.
+- `make:permission-policy`, a Policy generator that mirrors the model's namespace and refuses to
+  overwrite an existing file without `--force`.
+- `PanelGuard`, which throws `UndeclaredComponent` at boot when a registered Page or Widget
+  declares no permission and has not been excluded through `discovery.exclude`.
+- `DefinesPermissions`, the contract a class implements to declare its own entity and abilities;
+  implementing it counts as declaring permission for the guard.
+- Custom permissions written by hand in the `custom` configuration group, discovered last so that a
+  key already in the catalogue merges into it.
+- A role CRUD with a permission matrix — tabs by origin, readable labels, search and collapsing —
+  carrying four invariants: nobody grants a permission they do not hold, neither the privileged role
+  nor the editor's own is edited or deleted from the screen, what the screen does not show is
+  carried over intact by `PermissionGrant::reconcile()`, and what arrives from the browser is
+  intersected against what was offered.
+- The Resources tab is drawn as a grid, entities against abilities, so "who can delete for good?" is
+  one look down a column instead of opening every card. Only that tab: a Page or a Widget declares a
+  single ability and degenerates into the grouped card that is already there, and `custom` entities
+  are heterogeneous. `PermissionMatrixLayout::drawsGrid()` is the one predicate that decides.
+- `labels.abilities_short`, the short form a grid column header carries — twelve full labels do not
+  fit across, and "bulk" travels as a mark of its own rather than as part of the word. `viewAny`
+  deliberately carries no such mark: it lists, it does not act on every record.
+- Checkboxes and grid columns sorted into bands by `AbilityScope`, so "view a list" and "permanently
+  delete in bulk" never read as the same box.
+- A delegation model in the `grants` configuration group, so that "nobody grants what they do not
+  hold" is a default and not a ceiling: `unrestricted` names the permission whose holder is offered
+  the whole catalogue, `reserved` names what nobody is offered unless they hold it — not even that
+  holder, because the subtraction runs last.
+- `navigation.slug`, which moves the roles Resource off `security/roles`. It is the route and, since
+  a Resource's entity is its slug, the key of its own permissions too: moving it renames them and
+  orphans the rows already granted, so it calls for a `filament-permission:sync --prune`.
+- `FilamentPermissionPlugin`, which registers the roles Resource and boots the guard.
+- Optional super-admin, disabled by default, implemented by syncing every permission onto the role
+  rather than through `Gate::before` or spatie's wildcard. The package syncs the role it finds and
+  never creates it.
+- Publishable configuration under the `filament-permissions-config` tag, with nine groups:
+  `policies`, `discovery`, `custom`, `navigation`, `super_admin`, `grants`, `key`, `labels` and
+  `scopes`.
+- Publishable translations under the `filament-permissions-translations` tag. The package ships
+  English and includes Spanish; `PermissionLabel` resolves wording through
+  `filament-permissions.labels`, then `resources/lang/{locale}/roles.php`, then `Str::headline()`.
+- Publishable views under the `filament-permissions-views` tag, and a stylesheet of the matrix's own
+  registered with `FilamentAsset`. Filament's panel CSS ships purged to the classes its own views
+  reference, so `php artisan filament:assets` becomes an installation step: without it the role
+  screen falls back to an unstyled list, with no exception and no warning.
+
+### Notes
+
+- Requires PHP 8.5, `filament/filament` ^5.7 and `spatie/laravel-permission` ^8.0. The Filament
+  floor is measured, not guessed: on 5.6.5 four of the permission matrix's tests fail.
+- Install/setup commands, seeder generators and Gate hooking are deliberately out of scope; see
+  "What it deliberately leaves out" in the README for each reason.
+- Multi-tenancy is postponed rather than rejected, and planned for a later version. Nothing here
+  blocks it: the catalogue is declared by code and stays global either way, so what would become
+  per-tenant is only the grants.
+
+[Unreleased]: https://github.com/elpandape/filament-permission/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/elpandape/filament-permission/releases/tag/v1.0.0

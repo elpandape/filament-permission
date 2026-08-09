@@ -1,0 +1,46 @@
+{{--
+    `data-permission` and `data-granted` share a line: `assertSeeHtml()` matches an exact
+    substring and Blade keeps the newlines of the source.
+--}}
+
+<div class="fp-grid-scroll">
+    @include('filament-permissions::permission-grid-head', [
+        'head' => $head,
+        'entityCaption' => $entityCaption,
+        'grantedCaption' => $grantedCaption,
+        'bulk' => $bulk,
+        'bulkHint' => $bulkHint,
+    ])
+
+    @foreach ($rows as $row)
+        <div class="fp-grid-row" x-show="{{ $row['show'] }}">
+            <div class="fp-grid-lead">
+                <span class="fp-grid-ident">
+                    <span class="fp-grid-name" title="{{ $row['entity'] }}">{{ $row['entity'] }}</span>
+                    <span class="fp-grid-key" title="{{ $row['key'] }}">{{ $row['key'] }}</span>
+                </span>
+
+                <span class="fp-grid-tally">{{ $row['granted'] }}/{{ $row['total'] }}</span>
+            </div>
+
+            @foreach ($row['groups'] as $group)
+                <div class="fp-col-group fp-scope-{{ $group['scope'] }}" style="--fp-group-cols: {{ count($group['cells']) }}">
+                    @foreach ($group['cells'] as $cell)
+                        @if ($cell['name'] === null)
+                            <span class="fp-cell fp-cell-void" title="{{ $undeclared }}" aria-hidden="true">·</span>
+                        @else
+                            <span
+                                @class(['fp-cell', 'fp-cell-granted' => $cell['granted']])
+                                data-permission="{{ $cell['name'] }}" data-granted="{{ $cell['granted'] ? 'true' : 'false' }}"
+                                title="{{ $cell['title'] }}"
+                            >
+                                <span @class(['fp-dot', 'fp-dot-on' => $cell['granted']])></span>
+                                <span class="fi-sr-only">{{ $cell['label'] }}</span>
+                            </span>
+                        @endif
+                    @endforeach
+                </div>
+            @endforeach
+        </div>
+    @endforeach
+</div>

@@ -1,0 +1,393 @@
+<?php
+
+declare(strict_types=1);
+
+namespace ElPandaPe\FilamentPermission\Filament\Resources\Roles\Schemas;
+
+use ElPandaPe\FilamentPermission\Catalog\Ability;
+use ElPandaPe\FilamentPermission\Catalog\AbilityScope;
+use ElPandaPe\FilamentPermission\Catalog\Entity;
+use ElPandaPe\FilamentPermission\Catalog\PermissionCatalog;
+use ElPandaPe\FilamentPermission\Catalog\PermissionKey;
+use ElPandaPe\FilamentPermission\Catalog\PermissionLabel;
+use ElPandaPe\FilamentPermission\Catalog\PermissionMatrixLayout;
+use Illuminate\Contracts\Support\Htmlable;
+
+final class PermissionMatrixRender
+{
+    /**
+     * @param  array<int, Ability>  $abilities
+     * @return array<int, array{scope: string, label: string, options: array<string, string>}>
+     */
+    public static function optionBands(Entity $entity, array $abilities): array
+    {
+        $bands = [];
+
+        foreach (PermissionMatrixLayout::bands($abilities) as $scope => $inScope) {
+            $options = [];
+
+            foreach ($inScope as $ability) {
+                $options[PermissionKey::for($entity, $ability)] = PermissionLabel::ability($ability->name);
+            }
+
+            $bands[] = [
+                'scope' => $scope,
+                'label' => PermissionLabel::scope(AbilityScope::from($scope)),
+                'options' => $options,
+            ];
+        }
+
+        return $bands;
+    }
+
+    /**
+     * @param  array<int, Ability>  $abilities
+     * @param  array<int, string>  $held
+     * @return array<int, array{scope: string, label: string, abilities: array<int, array{name: string, label: string, granted: bool, state: string}>}>
+     */
+    public static function entryBands(Entity $entity, array $abilities, array $held): array
+    {
+        $bands = [];
+
+        foreach (PermissionMatrixLayout::bands($abilities) as $scope => $inScope) {
+            $rows = [];
+
+            foreach ($inScope as $ability) {
+                $granted = self::holds($entity, $ability, $held);
+
+                $rows[] = [
+                    'name' => PermissionKey::for($entity, $ability),
+                    'label' => PermissionLabel::ability($ability->name),
+                    'granted' => $granted,
+                    'state' => self::state($granted),
+                ];
+            }
+
+            $bands[] = [
+                'scope' => $scope,
+                'label' => PermissionLabel::scope(AbilityScope::from($scope)),
+                'abilities' => $rows,
+            ];
+        }
+
+        return $bands;
+    }
+
+    /**
+     * @param  array<int, Ability>  $columns
+     * @return array<int, array{scope: string, label: string, columns: array<int, array{name: string, short: string, full: string, bulk: bool}>}>
+     */
+    public static function columnGroups(array $columns): array
+    {
+        $groups = [];
+
+        foreach (PermissionMatrixLayout::bands($columns) as $scope => $inScope) {
+            $headers = [];
+
+            foreach ($inScope as $ability) {
+                $headers[] = [
+                    'name' => $ability->name,
+                    'short' => PermissionLabel::abilityShort($ability->name),
+                    'full' => PermissionLabel::ability($ability->name),
+                    'bulk' => PermissionLabel::abilityIsBulk($ability->name),
+                ];
+            }
+
+            $groups[] = [
+                'scope' => $scope,
+                'label' => PermissionLabel::scope(AbilityScope::from($scope)),
+                'columns' => $headers,
+            ];
+        }
+
+        return $groups;
+    }
+
+    /** @param  array<int, Ability>  $columns */
+    public static function gridHead(array $columns): Htmlable
+    {
+        return view('filament-permissions::permission-grid-head', self::head($columns));
+    }
+
+    /**
+     * @param  array<int, Ability>  $columns
+     * @param  array<int, Ability>  $offered
+     * @return array<int, array{scope: string, cells: array<int, array{value: string|null, label: string}>}>
+     */
+    public static function optionCells(Entity $entity, array $columns, array $offered): array
+    {
+        $names = self::names($offered);
+
+        $groups = [];
+
+        foreach (PermissionMatrixLayout::bands($columns) as $scope => $inScope) {
+            $cells = [];
+
+            foreach ($inScope as $ability) {
+                $offers = in_array($ability->name, $names, strict: true);
+
+                $cells[] = [
+                    'value' => $offers ? PermissionKey::for($entity, $ability) : null,
+                    'label' => trans('filament-permissions::roles.grid.option', [
+                        'entity' => $entity->label,
+                        'ability' => PermissionLabel::ability($ability->name),
+                    ]),
+                ];
+            }
+
+            $groups[] = ['scope' => $scope, 'cells' => $cells];
+        }
+
+        return $groups;
+    }
+
+    /**
+     * @param  array<int, array{entity: Entity, abilities: array<int, Ability>}>  $rows
+     * @param  array<int, string>  $held
+     */
+    public static function entryGrid(array $rows, array $held): Htmlable
+    {
+        $declared = [];
+
+        foreach ($rows as $row) {
+            $declared = [...$declared, ...$row['abilities']];
+        }
+
+        $columns = PermissionMatrixLayout::columns($declared);
+
+        $entries = [];
+
+        foreach ($rows as $row) {
+            $entity = $row['entity'];
+
+            $entries[] = [
+                'entity' => $entity->label,
+                'key' => $entity->key,
+                'granted' => count(array_filter(
+                    $row['abilities'],
+                    fn (Ability $ability): bool => self::holds($entity, $ability, $held),
+                )),
+                'total' => count($row['abilities']),
+                'show' => PermissionMatrixLayout::searchJs($entity),
+                'groups' => self::entryCells($entity, $columns, $row['abilities'], $held),
+            ];
+        }
+
+        return view('filament-permissions::permission-grid', [
+            ...self::head($columns),
+            'rows' => $entries,
+            'undeclared' => trans('filament-permissions::roles.grid.undeclared'),
+        ]);
+    }
+
+    /**
+     * @param  array<int, array{entity: Entity, ability: Ability}>  $components
+     * @param  array<int, string>  $held
+     */
+    public static function singleEntries(array $components, array $held, bool $mixed): Htmlable
+    {
+        $rows = [];
+
+        foreach ($components as $component) {
+            $entity = $component['entity'];
+            $ability = $component['ability'];
+            $granted = self::holds($entity, $ability, $held);
+
+            $rows[] = [
+                'name' => PermissionKey::for($entity, $ability),
+                'key' => $entity->key,
+                'entity' => $entity->label,
+                'ability' => PermissionLabel::ability($ability->name),
+                'scope' => AbilityScope::for($ability->name)->value,
+                'granted' => $granted,
+                'state' => self::state($granted),
+            ];
+        }
+
+        return view('filament-permissions::permission-single-entries', [
+            'components' => $rows,
+            'mixed' => $mixed,
+        ]);
+    }
+
+    /** @param  array<int, array{entity: Entity, ability: Ability}>  $components */
+    public static function mixedAbilities(array $components): bool
+    {
+        $names = array_map(
+            static fn (array $component): string => $component['ability']->name,
+            $components,
+        );
+
+        return count(array_unique($names)) > 1;
+    }
+
+    /**
+     * @param  array<int, Ability>  $abilities
+     * @param  array<int, string>  $held
+     */
+    public static function grantBar(Entity $entity, array $abilities, array $held, bool $large = false): Htmlable
+    {
+        $groups = [];
+
+        foreach (PermissionMatrixLayout::bands($abilities) as $scope => $inScope) {
+            $segments = [];
+
+            foreach ($inScope as $ability) {
+                $granted = self::holds($entity, $ability, $held);
+
+                $segments[] = [
+                    'granted' => $granted,
+                    'title' => trans('filament-permissions::roles.tooltips.segment', [
+                        'ability' => PermissionLabel::ability($ability->name),
+                        'state' => self::state($granted),
+                    ]),
+                ];
+            }
+
+            $groups[] = ['scope' => $scope, 'segments' => $segments];
+        }
+
+        return view('filament-permissions::grant-bar', [
+            'groups' => $groups,
+            'large' => $large,
+        ]);
+    }
+
+    /**
+     * @param  array<int, string>  $held  the permission names this role holds
+     * @return array<int, array{scope: string, label: string, granted: int, declared: int}>
+     */
+    public static function composition(PermissionCatalog $catalog, array $held): array
+    {
+        $rows = [];
+
+        foreach (AbilityScope::ordered() as $scope) {
+            $declared = 0;
+            $granted = 0;
+
+            foreach ($catalog->entities() as $entity) {
+                foreach ($catalog->abilitiesFor($entity->key) as $ability) {
+                    if (AbilityScope::for($ability->name) !== $scope) {
+                        continue;
+                    }
+
+                    $declared++;
+
+                    if (self::holds($entity, $ability, $held)) {
+                        $granted++;
+                    }
+                }
+            }
+
+            if ($declared === 0) {
+                continue;
+            }
+
+            $rows[] = [
+                'scope' => $scope->value,
+                'label' => PermissionLabel::scope($scope),
+                'granted' => $granted,
+                'declared' => $declared,
+            ];
+        }
+
+        return $rows;
+    }
+
+    /** @param  array<int, Ability>  $abilities */
+    public static function legend(array $abilities): Htmlable
+    {
+        $scopes = [];
+
+        foreach (array_keys(PermissionMatrixLayout::bands($abilities)) as $scope) {
+            $case = AbilityScope::from($scope);
+
+            $scopes[] = [
+                'scope' => $scope,
+                'label' => PermissionLabel::scope($case),
+                'caption' => PermissionLabel::scopeCaption($case),
+            ];
+        }
+
+        return view('filament-permissions::scope-legend', ['scopes' => $scopes]);
+    }
+
+    /**
+     * @param  array<int, Ability>  $columns
+     * @param  array<int, Ability>  $declared
+     * @param  array<int, string>  $held
+     * @return array<int, array{scope: string, cells: array<int, array{name: string|null, granted: bool, title: string, label: string}>}>
+     */
+    private static function entryCells(Entity $entity, array $columns, array $declared, array $held): array
+    {
+        $names = self::names($declared);
+
+        $groups = [];
+
+        foreach (PermissionMatrixLayout::bands($columns) as $scope => $inScope) {
+            $cells = [];
+
+            foreach ($inScope as $ability) {
+                $declares = in_array($ability->name, $names, strict: true);
+                $granted = $declares && self::holds($entity, $ability, $held);
+                $label = PermissionLabel::ability($ability->name);
+                $state = self::state($granted);
+
+                $cells[] = [
+                    'name' => $declares ? PermissionKey::for($entity, $ability) : null,
+                    'granted' => $granted,
+                    'title' => trans('filament-permissions::roles.tooltips.segment', [
+                        'ability' => $label,
+                        'state' => $state,
+                    ]),
+                    'label' => trans('filament-permissions::roles.grid.cell', [
+                        'entity' => $entity->label,
+                        'ability' => $label,
+                        'state' => $state,
+                    ]),
+                ];
+            }
+
+            $groups[] = ['scope' => $scope, 'cells' => $cells];
+        }
+
+        return $groups;
+    }
+
+    /**
+     * @param  array<int, Ability>  $columns
+     * @return array<string, mixed>
+     */
+    private static function head(array $columns): array
+    {
+        return [
+            'head' => self::columnGroups($columns),
+            'entityCaption' => trans('filament-permissions::roles.grid.entity'),
+            'grantedCaption' => trans('filament-permissions::roles.grid.granted'),
+            'bulk' => trans('filament-permissions::roles.grid.bulk'),
+            'bulkHint' => trans('filament-permissions::roles.grid.bulk_hint'),
+        ];
+    }
+
+    /**
+     * @param  array<int, Ability>  $abilities
+     * @return array<int, string>
+     */
+    private static function names(array $abilities): array
+    {
+        return array_map(static fn (Ability $ability): string => $ability->name, $abilities);
+    }
+
+    /** @param  array<int, string>  $held */
+    private static function holds(Entity $entity, Ability $ability, array $held): bool
+    {
+        return in_array(PermissionKey::for($entity, $ability), $held, strict: true);
+    }
+
+    private static function state(bool $granted): string
+    {
+        return trans($granted
+            ? 'filament-permissions::roles.tooltips.granted'
+            : 'filament-permissions::roles.tooltips.not_granted');
+    }
+}

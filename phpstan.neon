@@ -1,0 +1,28 @@
+includes:
+    - vendor/larastan/larastan/extension.neon
+    - vendor/nesbot/carbon/extension.neon
+    - vendor/pestphp/pest-plugin-phpstan/extension.neon
+    - phar://phpstan.phar/conf/bleedingEdge.neon
+
+parameters:
+
+    # `resources/lang` is analysed because a duplicated key in a translation array silently
+    # drops the first string, and no test covers those files.
+    paths:
+        - resources/lang
+        - src
+        - tests
+
+    level: max
+
+    reportUnmatchedIgnoredErrors: true
+
+    # Larastan narrows a literal to `view-string` by matching it against the view names it can
+    # enumerate, and `ViewFileHelper::getAllViewNames()` yields them stripped of any namespace —
+    # so a package's own `filament-permissions::` views can never match. `reportUnmatchedIgnored
+    # Errors` above keeps this from rotting: the day Larastan resolves them, this entry fails.
+    ignoreErrors:
+        -
+            identifier: argument.type
+            message: '#expects view-string\|null, string given\.$#'
+            path: src/Filament/Resources/Roles/Schemas/*.php

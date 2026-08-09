@@ -1,0 +1,16 @@
+<?php
+
+declare(strict_types=1);
+
+namespace {{ namespace }};
+
+use ElPandaPe\FilamentPermission\Authorization\ResourcePolicy;
+use ElPandaPe\FilamentPermission\Catalog\Entity;
+
+final class {{ class }} extends ResourcePolicy
+{
+    protected function entity(): Entity
+    {
+        return new Entity('{{ entity }}', '{{ label }}');
+    }
+}
