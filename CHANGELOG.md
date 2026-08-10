@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.0.1] - 2026-08-10
+
+### Fixed
+
+- **The grid header came out ragged, on two rows at once, from a single cause.** A column
+  carrying the `BULK` badge is two lines tall and one without it is one, so the ability names
+  sat on two different baselines — and the scope group holding such a column grew with it,
+  which pushed its `WRITE` / `REMOVE` / `IRREVERSIBLE` labels up while a group of single-line
+  columns left its `READ` sitting lower. A column with no badge now keeps the badge's line
+  anyway, which makes every column the same height and drops both rows back into place
+  without either of them having to be positioned. The line's height is written from the two
+  rules that decide the badge's own — font size times line height, plus its borders — rather
+  than measured off a screenshot.
+
 ## [1.0.0] - 2026-08-09
 
 First release. Roles and permissions for Filament 5 on top of `spatie/laravel-permission` 8.

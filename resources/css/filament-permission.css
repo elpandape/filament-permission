@@ -304,6 +304,9 @@
 }
 
 .fp-col {
+    /* The badge's own height, written from the two rules that decide it below rather
+       than measured off a screenshot: font-size × line-height, plus its two borders. */
+    --fp-bulk-line: calc(0.5625rem * 1.4 + 2px);
     display: flex;
     flex: 1 1 0;
     flex-direction: column;
@@ -313,6 +316,22 @@
     min-inline-size: 0;
     padding: 0.25rem 0.15rem 0.45rem;
     text-align: center;
+}
+
+/*
+ * A column with no badge keeps the badge's line anyway.
+ *
+ * Without it the header comes out ragged twice over, from one cause: a column carrying
+ * `BULK` is two lines tall and one without it is one, so the names sit on two different
+ * baselines — and the group holding such a column grows with it, which pushes its scope
+ * label up while a group of single-line columns leaves its own label sitting lower. The
+ * empty line makes every column the same height, and both rows fall back into place
+ * without either of them having to be positioned.
+ */
+.fp-col[data-bulk="false"]::after {
+    content: "";
+    display: block;
+    block-size: var(--fp-bulk-line);
 }
 
 .fp-col-name {
