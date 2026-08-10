@@ -112,7 +112,7 @@ final class PermissionMatrixRender
     /**
      * @param  array<int, Ability>  $columns
      * @param  array<int, Ability>  $offered
-     * @return array<int, array{scope: string, cells: array<int, array{value: string|null, label: string}>}>
+     * @return array<int, array{scope: string, label: string, cells: array<int, array{value: string|null, short: string, label: string}>}>
      */
     public static function optionCells(Entity $entity, array $columns, array $offered): array
     {
@@ -128,6 +128,12 @@ final class PermissionMatrixRender
 
                 $cells[] = [
                     'value' => $offers ? PermissionKey::for($entity, $ability) : null,
+                    // The name on its own, for the card a narrow screen draws instead of
+                    // the grid: the card is already headed by the entity, so repeating it
+                    // on all twelve of its lines says nothing the reader does not know.
+                    // The full one stays on the element that names it to a screen reader,
+                    // where there is no card heading to lean on.
+                    'short' => PermissionLabel::ability($ability->name),
                     'label' => trans('filament-permissions::roles.grid.option', [
                         'entity' => $entity->label,
                         'ability' => PermissionLabel::ability($ability->name),
@@ -135,7 +141,7 @@ final class PermissionMatrixRender
                 ];
             }
 
-            $groups[] = ['scope' => $scope, 'cells' => $cells];
+            $groups[] = ['scope' => $scope, 'label' => PermissionLabel::scope(AbilityScope::from($scope)), 'cells' => $cells];
         }
 
         return $groups;
@@ -316,7 +322,7 @@ final class PermissionMatrixRender
      * @param  array<int, Ability>  $columns
      * @param  array<int, Ability>  $declared
      * @param  array<int, string>  $held
-     * @return array<int, array{scope: string, cells: array<int, array{name: string|null, granted: bool, title: string, label: string}>}>
+     * @return array<int, array{scope: string, label: string, cells: array<int, array{name: string|null, granted: bool, short: string, title: string, label: string}>}>
      */
     private static function entryCells(Entity $entity, array $columns, array $declared, array $held): array
     {
@@ -336,6 +342,7 @@ final class PermissionMatrixRender
                 $cells[] = [
                     'name' => $declares ? PermissionKey::for($entity, $ability) : null,
                     'granted' => $granted,
+                    'short' => $label,
                     'title' => trans('filament-permissions::roles.tooltips.segment', [
                         'ability' => $label,
                         'state' => $state,
@@ -348,7 +355,7 @@ final class PermissionMatrixRender
                 ];
             }
 
-            $groups[] = ['scope' => $scope, 'cells' => $cells];
+            $groups[] = ['scope' => $scope, 'label' => PermissionLabel::scope(AbilityScope::from($scope)), 'cells' => $cells];
         }
 
         return $groups;

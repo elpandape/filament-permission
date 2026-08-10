@@ -2,7 +2,9 @@
 
 declare(strict_types=1);
 
+use ElPandaPe\FilamentPermission\Catalog\AbilityScope;
 use ElPandaPe\FilamentPermission\Catalog\PermissionCatalog;
+use ElPandaPe\FilamentPermission\Catalog\PermissionLabel;
 use ElPandaPe\FilamentPermission\Contracts\DiscoversPermissions;
 use ElPandaPe\FilamentPermission\Contracts\LocatesDiscovery;
 use ElPandaPe\FilamentPermission\Filament\Resources\Roles\Pages\ViewRole;
@@ -401,6 +403,17 @@ test('the detail groups and tints its columns by scope, the same way the edit sc
         ->assertSeeHtml('fp-col-group fp-scope-write')
         ->assertSeeHtml('fp-col-group fp-scope-remove')
         ->assertSeeHtml('fp-col-group fp-scope-destroy');
+});
+
+test('a group carries its band name, which is what a narrow screen reads instead of the header', function (): void {
+    actingAs(User::factory()->create());
+
+    /** @var Role $role */
+    $role = Role::create(['name' => 'editor', 'guard_name' => 'web']);
+
+    livewire(ViewRole::class, ['record' => $role->getKey()])
+        ->assertSeeHtml('data-scope="'.PermissionLabel::scope(AbilityScope::Read).'"')
+        ->assertSeeHtml('data-scope="'.PermissionLabel::scope(AbilityScope::Destroy).'"');
 });
 
 test('a column one row does not declare leaves that row an empty cell, and never an unmarked one', function (): void {

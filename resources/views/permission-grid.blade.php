@@ -24,7 +24,7 @@
             </div>
 
             @foreach ($row['groups'] as $group)
-                <div class="fp-col-group fp-scope-{{ $group['scope'] }}" style="--fp-group-cols: {{ count($group['cells']) }}">
+                <div class="fp-col-group fp-scope-{{ $group['scope'] }}" data-scope="{{ $group['label'] }}" style="--fp-group-cols: {{ count($group['cells']) }}">
                     @foreach ($group['cells'] as $cell)
                         @if ($cell['name'] === null)
                             <span class="fp-cell fp-cell-void" title="{{ $undeclared }}" aria-hidden="true">·</span>
@@ -32,6 +32,7 @@
                             <span
                                 @class(['fp-cell', 'fp-cell-granted' => $cell['granted']])
                                 data-permission="{{ $cell['name'] }}" data-granted="{{ $cell['granted'] ? 'true' : 'false' }}"
+                                data-label="{{ $cell['short'] }}"
                                 title="{{ $cell['title'] }}"
                             >
                                 <span @class(['fp-dot', 'fp-dot-on' => $cell['granted']])></span>

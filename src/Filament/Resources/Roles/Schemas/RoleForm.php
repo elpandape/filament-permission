@@ -121,7 +121,8 @@ final class RoleForm
         }
 
         $components[] = Flex::make(self::toolbar($catalog, $grantable))
-            ->verticalAlignment(VerticalAlignment::Center);
+            ->verticalAlignment(VerticalAlignment::Center)
+            ->extraAttributes(['class' => 'fp-toolbar']);
 
         $components[] = Tabs::make(trans('filament-permissions::roles.tabs.origin_aria_label'))
             ->tabs(self::tabs($catalog, $grantable));

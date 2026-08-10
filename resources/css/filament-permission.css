@@ -669,3 +669,146 @@ label.fp-single-row:hover {
     block-size: 0;
     border-block-start: 2px dashed var(--fp-scope);
 }
+
+/*
+ * ─────────────────────────────────────────────────────────────────────────────
+ * Narrow screens: the grid stops being a grid.
+ *
+ * Below this width the grid cannot be read. Its lead column alone asks for 13.5rem and
+ * each of the twelve abilities for another 3.5rem, so on a 375px screen about two and a
+ * half columns are visible at a time and the rest is reached by dragging sideways — with
+ * the ability's name living in a header that has scrolled away, and a target 14px across.
+ *
+ * So each row becomes a card and each cell becomes a line of it: the ability's name on
+ * the left, its box on the right, grouped under the band it belongs to. Nothing is
+ * duplicated to do it. Every cell already carries its own name for screen readers, and
+ * every group already knows its band — the two are only hidden, and here they are shown.
+ * One DOM, one state, one set of tests: a second markup for small screens would be a
+ * second place for a checkbox to disagree with what it writes.
+ * ─────────────────────────────────────────────────────────────────────────────
+ */
+@media (max-width: 639px) {
+    /*
+     * The search field takes the row and the two buttons share the next one.
+     *
+     * Filament's `Flex` lays its children out in one line and does not wrap, so on a
+     * phone the field is squeezed to nothing while «Collapse all» and «Expand all» break
+     * their own labels across two lines each. Wrapping alone would drop only the last
+     * button; giving the field the whole basis is what splits it two and two.
+     */
+    .fp-toolbar {
+        flex-wrap: wrap;
+    }
+
+    .fp-toolbar > :first-child {
+        flex-basis: 100%;
+    }
+
+    .fp-toolbar > :not(:first-child) {
+        flex: 0 1 auto;
+    }
+
+    /* The header is the names of the columns, and there are no columns any more: each
+       cell says its own name below. Written with both classes because `.fp-grid-row`
+       further down matches this element too, and at equal specificity the later rule
+       would put it back on screen. */
+    .fp-grid-row.fp-grid-head {
+        display: none;
+    }
+
+    .fp-grid-scroll {
+        overflow-x: visible;
+        contain: none;
+    }
+
+    .fp-grid-row {
+        --fp-lead: auto;
+        display: block;
+        inline-size: auto;
+        min-inline-size: 0;
+        border: 1px solid color-mix(in oklab, currentColor 12%, transparent);
+        border-radius: 0.5rem;
+        margin-block-start: 0.5rem;
+    }
+
+    /* The border above every row but the first belonged to a table. */
+    .fp-grid-row:not(.fp-grid-head) {
+        border-block-start: 1px solid color-mix(in oklab, currentColor 12%, transparent);
+    }
+
+    .fp-grid-lead {
+        flex: none;
+        padding: 0.55rem 0.7rem;
+    }
+
+    .fp-col-group {
+        display: block;
+        flex: none;
+        border-inline-start: 0;
+        border-block-start: 1px solid color-mix(in oklab, currentColor 8%, transparent);
+        padding: 0.35rem 0.7rem 0.45rem;
+    }
+
+    .fp-col-group.fp-scope-remove,
+    .fp-col-group.fp-scope-destroy,
+    .fp-col-group.fp-scope-other {
+        border-inline-start-width: 0;
+    }
+
+    /* The band's name, which on a grid is a column heading and here has to be said once
+       per group. It rides on the same `--fp-scope` the borders and badges read. */
+    .fp-col-group[data-scope]::before {
+        content: attr(data-scope);
+        display: block;
+        font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+        font-size: 0.5625rem;
+        letter-spacing: 0.12em;
+        line-height: 1.6;
+        text-transform: uppercase;
+        color: var(--fp-scope);
+    }
+
+    /*
+     * A cell becomes a line. `justify-content: space-between` puts the name against the
+     * left edge and the box against the right, and the whole line is the target rather
+     * than the box — which is what a `label` already gives for free on the editable side.
+     */
+    .fp-cell {
+        display: flex;
+        flex: none;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+        inline-size: 100%;
+        min-block-size: 2.25rem;
+        padding-block: 0.15rem;
+    }
+
+    .fp-cell + .fp-cell {
+        border-block-start: 1px solid color-mix(in oklab, currentColor 6%, transparent);
+    }
+
+    /*
+     * The name, drawn from the attribute rather than by unhiding the element that already
+     * carries one.
+     *
+     * That element is the option's label, which Filament's checkbox component finds by
+     * class and a screen reader reads on its own, away from the card heading — so it says
+     * «Users — Delete», entity and all. Shown as it is, every line of the Users card would
+     * open with the word Users. The attribute holds the ability alone, which is what a
+     * card already headed by the entity has room to say, and the full name stays exactly
+     * where it was for anyone not reading the heading.
+     */
+    .fp-cell[data-label]::before {
+        content: attr(data-label);
+        font-size: 0.8125rem;
+        line-height: 1.3;
+        text-align: start;
+    }
+
+    /* A line for an ability the entity does not declare says nothing anybody can act on,
+       and a list has no column for it to hold a place in. */
+    .fp-cell-void {
+        display: none;
+    }
+}

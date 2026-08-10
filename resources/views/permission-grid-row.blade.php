@@ -65,13 +65,14 @@
             </div>
 
             @foreach ($groups as $group)
-                <div class="fp-col-group fp-scope-{{ $group['scope'] }}" style="--fp-group-cols: {{ count($group['cells']) }}">
+                <div class="fp-col-group fp-scope-{{ $group['scope'] }}" data-scope="{{ $group['label'] }}" style="--fp-group-cols: {{ count($group['cells']) }}">
                     @foreach ($group['cells'] as $cell)
                         @if ($cell['value'] === null)
                             <span class="fp-cell fp-cell-void" title="{{ $unoffered }}" aria-hidden="true">·</span>
                         @else
                             <label
                                 class="fi-fo-checkbox-list-option fp-cell"
+                                data-label="{{ $cell['short'] }}"
                                 wire:key="{{ $livewireKey }}.options.{{ $cell['value'] }}"
                             >
                                 <input

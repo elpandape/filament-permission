@@ -7,6 +7,35 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-08-10
+
+### Added
+
+- **Below 640px the grid stops being a grid.** Its lead column alone asks for `13.5rem` and
+  each ability for another `3.5rem`, so on a phone about two and a half columns were visible
+  at a time and the rest was reached by dragging sideways — with the ability's name left
+  behind in a header that had scrolled away, and a target 14px across. Each row is now a
+  card and each cell a line of it: the ability on the left, its box on the right, grouped
+  under the band it belongs to, and the whole line is the target.
+
+  **Nothing is duplicated to do it.** Every cell already carried its own name and every
+  group already knew its band; the change is that both are now said out loud. One markup,
+  one state, one set of tests — a second view for small screens would have been a second
+  place for a checkbox to disagree with what it writes.
+- The toolbar wraps on a narrow screen: the search field takes a row of its own and the
+  buttons follow underneath, instead of squeezing the field to nothing and breaking their
+  own labels across two lines.
+
+### Changed
+
+- A group carries `data-scope` with its band's name, and a cell carries `data-label` with
+  the ability's name on its own. The card is headed by the entity, so the full
+  «Users — Delete» that a screen reader hears would have opened all twelve of its lines
+  with the same word; that full name stays exactly where it was, on the element that
+  names the option.
+- A cell for an ability an entity does not declare is drawn as `·` to hold its place in a
+  column. There is no column on a narrow screen, so it is not drawn at all.
+
 ## [1.0.2] - 2026-08-10
 
 ### Fixed
