@@ -189,9 +189,26 @@
     min-inline-size: 100%;
 }
 
+/*
+ * `contain: paint` is not decoration here: without it the grid puts a horizontal
+ * scrollbar on the whole page.
+ *
+ * `overflow-x: auto` gives the grid its own scrollbar and the row is scrolled inside it
+ * correctly — every ancestor measures the viewport's width — and yet the root's scroll
+ * region still grows to the row's full width. Measured on a 375px viewport with a grid
+ * 902px wide: `documentElement.scrollWidth` reads 941. Hiding the rows drops it back to
+ * 375, and of everything else tried — `overflow-x: hidden` on the scroller, `hidden` or
+ * `clip` on either ancestor that could clip it — **none** moves it. Containing the
+ * painting does, exactly.
+ *
+ * It clips to the padding box and makes the element a containing block for anything
+ * positioned inside, which is free here: the grid holds cells and checkboxes and nothing
+ * that has to escape it.
+ */
 .fp-grid-scroll,
 [id^="permission-card-grid-"] .fi-section-content {
     overflow-x: auto;
+    contain: paint;
 }
 
 .fp-grid-row:not(.fp-grid-head) {

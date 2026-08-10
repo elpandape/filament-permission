@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.0.2] - 2026-08-10
+
+### Fixed
+
+- **The grid put a horizontal scrollbar on the whole page**, on a narrow screen, even
+  though everything on it fitted. Its own scrollbar worked and every ancestor measured the
+  viewport, and still the root's scroll region grew to the grid's full width: measured at
+  375px with a grid 902px wide, `documentElement.scrollWidth` read 941, and hiding the rows
+  dropped it back to 375. Neither `overflow-x: hidden` on the scroller nor `hidden` or
+  `clip` on any ancestor that could clip it moved the number. `contain: paint` on the
+  scroller does, exactly — so the scroller now carries it.
+
 ## [1.0.1] - 2026-08-10
 
 ### Fixed
