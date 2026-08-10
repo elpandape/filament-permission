@@ -7,6 +7,30 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.2.1] - 2026-08-10
+
+### Changed
+
+- **The toolbar fits in two rows on a phone instead of three.** The search field keeps the
+  width it needs to be typed into and the two actions that only fold what is already on
+  screen sit beside it as icons; the two that change permissions keep their words and take
+  half a row each. Measured before: a 97px button adrift in a 136px cell, and
+  «Grant all permissions» breaking its own label across two lines. The whole bar went from
+  about 150px tall to 76.
+- **`collapseAllCards` and `expandAllCards` carry an icon**, which is what a narrow screen
+  keeps when it drops their label. On a wide one the label is still there, with the icon in
+  front of it.
+- Both also carry an explicit `aria-label`. Filament writes an action's label as a bare text
+  node beside the icon rather than an element of its own, so there is nothing to hide by
+  class and the font is collapsed instead — and text at zero size is not a name anything can
+  be relied on to read.
+
+### Fixed
+
+- A grid was the wrong shape for the toolbar: its columns are shared between rows, so the
+  two written-out labels below sized the tracks above and left the search field 90px. It
+  wraps instead, and each row measures itself.
+
 ## [1.2.0] - 2026-08-10
 
 ### Added

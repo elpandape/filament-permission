@@ -706,17 +706,71 @@ label.fp-single-row:hover {
      * their own labels across two lines each. Wrapping alone would drop only the last
      * button; giving the field the whole basis is what splits it two and two.
      */
+    /*
+     * Two rows: the field with the two view actions beside it, then the two that write.
+     *
+     * The field keeps the width it needs to be typed into, and the pair that only folds
+     * and unfolds shrinks to its icons — measured before this: a button of 97px sitting
+     * in a cell of 136 left the row looking half-empty, and «Grant all permissions» in
+     * 136 broke its own label across two lines, 52px tall. What changes permissions keeps
+     * its words and takes half a row each.
+     */
     .fp-toolbar {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
     }
 
+    /*
+     * Wrapping rather than a grid, because a grid shares its columns between rows: with
+     * the two written-out labels sizing the tracks below, the field was left 90px to type
+     * into. Here each row measures itself.
+     */
     .fp-toolbar > :first-child {
-        grid-column: 1 / -1;
+        flex: 1 1 55%;
+    }
+
+    .fp-toolbar > :nth-child(2),
+    .fp-toolbar > :nth-child(3) {
+        flex: 0 0 auto;
+    }
+
+    .fp-toolbar > :nth-child(n + 4) {
+        flex: 1 1 calc(50% - 0.25rem);
     }
 
     .fp-toolbar > * {
+        display: flex;
         min-inline-size: 0;
+    }
+
+    /* Filled, so a row of controls reads as a row and not as labels adrift in it. */
+    .fp-toolbar .fi-btn,
+    .fp-toolbar .fi-link {
+        inline-size: 100%;
+        justify-content: center;
+        white-space: nowrap;
+    }
+
+    /*
+     * The two that only fold keep their icon and drop their word.
+     *
+     * Filament writes an action's label as a bare text node beside the icon — no element
+     * of its own — so there is nothing to hide by class, and the font is collapsed
+     * instead. That is why both carry an explicit `aria-label`: text at zero size is not
+     * a name anything can be relied on to read, and an icon on its own has none.
+     */
+    .fp-toolbar > :nth-child(2) .fi-btn,
+    .fp-toolbar > :nth-child(3) .fi-btn {
+        inline-size: 2.25rem;
+        padding-inline: 0;
+        font-size: 0;
+    }
+
+    .fp-toolbar > :nth-child(2) .fi-icon,
+    .fp-toolbar > :nth-child(3) .fi-icon {
+        inline-size: 1.25rem;
+        block-size: 1.25rem;
     }
 
     /* The header is the names of the columns, and there are no columns any more: each
