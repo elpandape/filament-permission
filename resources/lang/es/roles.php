@@ -97,6 +97,7 @@ return [
         'undeclared' => 'Esta entidad no lo declara',
         'unoffered' => 'No está entre los que puedes conceder',
         'option' => ':entity — :ability',
+        'toggle' => 'Mostrar u ocultar los permisos de :entity',
         'cell' => ':entity — :ability — :state',
     ],
 

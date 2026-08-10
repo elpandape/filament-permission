@@ -336,6 +336,7 @@ final class RoleForm
                 'values' => array_keys($options),
                 'groups' => PermissionMatrixRender::optionCells($entity, $columns, $row['abilities']),
                 'unoffered' => trans('filament-permissions::roles.grid.unoffered'),
+                'toggle' => trans('filament-permissions::roles.grid.toggle', ['entity' => $entity->label]),
             ]);
     }
 

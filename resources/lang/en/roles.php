@@ -101,6 +101,7 @@ return [
         'undeclared' => 'This entity does not declare it',
         'unoffered' => 'Not among the ones you can grant',
         'option' => ':entity — :ability',
+        'toggle' => 'Show or hide the permissions of :entity',
         'cell' => ':entity — :ability — :state',
     ],
 

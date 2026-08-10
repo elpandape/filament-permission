@@ -7,6 +7,27 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-08-10
+
+### Added
+
+- **Each entity folds on a narrow screen.** Twelve lines per card and a card per entity is a
+  long way to scroll to reach the third one — on a grid those twelve are a single row. The
+  toggle is drawn only below the breakpoint, and not merely hidden above it: a button that
+  is only invisible is still reachable by keyboard, and this one would then fold a card that
+  does not exist.
+
+### Fixed
+
+- **The toolbar is a two-column grid below the breakpoint**, not a wrapping row. Wrapping
+  packed the buttons by their own width, which on the edit screen — where there are four of
+  very different lengths — spread them over three uneven rows. The search field spans both
+  columns and the buttons pair off underneath.
+- **The summary stacks, and its four bands square up.** Laid out in a row they ask for
+  `4.75rem` each plus the gaps, which is more than a phone has, so the fourth wrapped under
+  the first three; and the tally, aligned to the end for a row that no longer existed, sat
+  alone against the right edge.
+
 ## [1.1.0] - 2026-08-10
 
 ### Added

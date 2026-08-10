@@ -176,6 +176,7 @@ final class PermissionMatrixRender
                 'total' => count($row['abilities']),
                 'show' => PermissionMatrixLayout::searchJs($entity),
                 'groups' => self::entryCells($entity, $columns, $row['abilities'], $held),
+                'toggle' => trans('filament-permissions::roles.grid.toggle', ['entity' => $entity->label]),
             ];
         }
 
