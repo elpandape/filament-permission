@@ -4,6 +4,20 @@ declare(strict_types=1);
 
 return [
 
+    /*
+     * El relation manager que la aplicación registra en el recurso que administra el
+     * modelo que lleva roles.
+     */
+    'relation' => [
+        'title' => 'Roles',
+        'permissions' => 'Permisos',
+        'attach' => 'Asignar un rol',
+        'attach_heading' => 'Asignar un rol',
+        'attach_note' => 'Solo se ofrecen los roles que podrías conceder tú mismo, permiso a permiso.',
+        'detach' => 'Quitar',
+        'empty' => 'Esta cuenta no tiene ningún rol.',
+    ],
+
     'resource' => [
         'model_label' => 'rol',
         'plural_model_label' => 'roles',

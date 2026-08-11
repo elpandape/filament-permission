@@ -746,6 +746,43 @@ exist" always passes, because the numerator and the denominator grow together.
 
 ---
 
+## The roles of a record
+
+The package ships a relation manager, because the relationship is spatie's rather than
+yours: any model with `HasRoles` has `roles()`, and every panel that administers one wants
+the same table. Register it on the resource that owns the model:
+
+```php
+use ElPandaPe\FilamentPermission\Filament\RelationManagers\RolesRelationManager;
+
+public static function getRelations(): array
+{
+    return [RolesRelationManager::class];
+}
+```
+
+It lists each role with its guard and **how many permissions it carries**, which is the
+number that matters on this screen: a name says nothing about reach, and this is where
+somebody decides to hand that reach to a person.
+
+What it refuses is the interesting part.
+
+- **Only roles the editor could have granted permission by permission are offered.** A role
+  hands over everything in it in one action, so it goes through the same rule as a single
+  checkbox — see [Who hands out what](#who-hands-out-what). Without it, an editor who may
+  grant nothing could hand somebody a role that grants everything, and the matrix would be
+  theatre. The list is narrowed at the query rather than filtered afterwards, so the action
+  writes only what it offered.
+- **The privileged role is offered to nobody**, whatever the editor holds, and **cannot be
+  taken away** either. It is the way back in, and a way back in that a screen can hand over
+  or remove is not one: it is assigned deliberately, from the command line.
+- **Attaching and detaching need permission to change the owner record**, not the role —
+  what is being edited here is the person.
+- Reading the list needs whatever reading the roles screen needs; it asks the resource, so
+  the two answers cannot drift apart.
+
+---
+
 ## Configuration
 
 Nine groups, and nothing more. Everything not here is a deliberate decision made in code: putting

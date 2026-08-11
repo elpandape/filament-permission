@@ -7,6 +7,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.6.0] - 2026-08-11
+
+### Added
+
+- **`RolesRelationManager`**, for the resource that administers whatever holds roles.
+  Register it in `getRelations()`. It lists each role with its guard and the number of
+  permissions it carries, and it is shipped rather than generated because the relationship
+  belongs to spatie: every panel that administers a model with `HasRoles` wants this table.
+- **`AssignableRole`**, the rule behind it. A role is assignable only when every permission
+  it holds is one the editor could have ticked themselves on the roles screen — handing over
+  a role hands over everything in it at once, and without the same rule an editor who may
+  grant nothing could hand somebody a role that grants everything. The privileged role is
+  refused whatever it holds, and cannot be detached either: a way back in that a screen can
+  hand over or take away is not one.
+
 ## [1.5.1] - 2026-08-11
 
 ### Fixed

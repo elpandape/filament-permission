@@ -57,6 +57,7 @@ abstract class TestCase extends ApplicationTestCase
         config()->set('filament-permissions.labels', $this->packagedConfig()['labels']);
 
         Lang::addLines(Arr::dot(['roles' => $this->packagedTranslations()]), 'en', 'filament-permissions');
+
     }
 
     /**

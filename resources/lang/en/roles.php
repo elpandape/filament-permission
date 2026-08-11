@@ -8,6 +8,20 @@ return [
      * Keep these lower case: headings and navigation title-case them with
      * `Str::ucwords()`, while sentences read the plain form.
      */
+    /*
+     * The relation manager a consuming application registers on whatever resource
+     * administers the model that holds roles.
+     */
+    'relation' => [
+        'title' => 'Roles',
+        'permissions' => 'Permissions',
+        'attach' => 'Assign a role',
+        'attach_heading' => 'Assign a role',
+        'attach_note' => 'Only the roles you could grant yourself, permission by permission, are offered.',
+        'detach' => 'Remove',
+        'empty' => 'This account holds no role.',
+    ],
+
     'resource' => [
         'model_label' => 'role',
         'plural_model_label' => 'roles',
