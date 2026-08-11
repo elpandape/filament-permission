@@ -10,16 +10,11 @@ use Spatie\Permission\Contracts\Role as RoleContract;
 /**
  * Whether the editor may hand a whole role to somebody.
  *
- * Handing over a role hands over everything in it at once, which makes this the widest
- * door in the package: `GrantablePermissions` decides what may be ticked one box at a
- * time, and without the same rule here an editor who may grant nothing at all could hand
- * out a role that grants everything. So a role is assignable only when every permission it
- * holds is one the editor could have ticked themselves.
+ * A role is assignable only when every permission in it is one `GrantablePermissions`
+ * would offer: otherwise an editor who may grant nothing could hand out everything.
  *
- * The privileged role is refused whatever it holds. Its permissions are synced to it on
- * every run, so an editor who happened to hold the catalogue entire would otherwise be
- * able to pass on the way back in — and the point of a way back in is that it is handed
- * over deliberately, from the command line, and not from a screen.
+ * The privileged role is refused whatever the editor holds. It is the way back in, and
+ * that is handed over from the command line rather than from a screen.
  */
 final class AssignableRole
 {

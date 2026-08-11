@@ -8,6 +8,15 @@ return [
      * El relation manager que la aplicación registra en el recurso que administra el
      * modelo que lleva roles.
      */
+    /*
+     * El campo que la aplicación pone en el formulario que crea o edita lo que lleva roles.
+     */
+    'field' => [
+        'label' => 'Roles',
+        'note' => 'Un rol que no puedes repartir se muestra bloqueado, y se queda como está.',
+        'carries' => '{0}no carga nada|{1}carga un permiso|[2,*]carga :count permisos',
+    ],
+
     'relation' => [
         'title' => 'Roles',
         'permissions' => 'Permisos',

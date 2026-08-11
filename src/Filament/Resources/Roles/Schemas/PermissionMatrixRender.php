@@ -104,17 +104,10 @@ final class PermissionMatrixRender
     }
 
     /**
-     * What a role carries, grouped the way the grid is read: one line per entity, its
-     * abilities as chips tinted by scope.
+     * What a role carries, one line per entity, and only what it carries.
      *
-     * Only what the role holds. The grid elsewhere draws the whole catalogue and marks
-     * what is granted, which is the right shape for deciding; this is the right shape for
-     * being told, and a wall of empty boxes would bury the handful that are not.
-     *
-     * Walked from the catalogue and not from the stored names, so an ability keeps the
-     * label and the scope it has everywhere else. What the catalogue does not know about
-     * is listed after, under its own heading: a permission nothing declares is the one
-     * thing here worth a second look.
+     * Walked from the catalogue rather than the stored names so an ability keeps the label
+     * and scope it has elsewhere. What the catalogue does not declare is listed apart.
      *
      * @param  array<int, string>  $held
      */
@@ -381,9 +374,7 @@ final class PermissionMatrixRender
         return view('filament-permissions::scope-legend', ['scopes' => $scopes]);
     }
 
-    /**
-     * @return array<int, array{scope: string, label: string}>
-     */
+    /** @return array<int, array{scope: string, label: string}> */
     private static function legendScopes(): array
     {
         $legend = [];
