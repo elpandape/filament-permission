@@ -7,6 +7,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.9.0] - 2026-08-11
+
+### Added
+
+- **`RolesField`**, for the form that creates a record rather than the tab that edits one.
+  A relation manager needs a record to hang off, so roles could only be given after the
+  account existed. It is a configured `CheckboxList` — Filament already has every piece —
+  and a role beyond the editor's reach is shown locked and left exactly as it was.
+
+  Keeping it that way took two things beyond `disableOptionWhen()`, both measured:
+  `CheckboxList` builds its `in` rule from the **enabled** options, so a record holding a
+  locked role could not be saved at all; and widening that rule alone would let a request
+  check a locked role the record never held, so the write is taken over. What is saved is
+  what the editor may hand out plus what the record already held and they cannot touch.
+
+
 ## [1.8.0] - 2026-08-11
 
 ### Changed

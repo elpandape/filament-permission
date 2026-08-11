@@ -746,6 +746,39 @@ exist" always passes, because the numerator and the denominator grow together.
 
 ---
 
+## Roles on the form that creates a record
+
+A relation manager needs a record to hang off, so it never appears while one is being
+created: giving somebody their role meant creating the account, opening it again and
+finding a tab. The same decision can be taken where it is first made:
+
+```php
+use ElPandaPe\FilamentPermission\Filament\Forms\RolesField;
+
+Section::make('Roles')->schema([
+    RolesField::make(),
+]);
+```
+
+It is a configured `CheckboxList`, not a view of this package's own — Filament already has
+every piece — and it carries the same rule as everything else: **a role beyond your reach
+is shown locked, and stays as it is.**
+
+That last part took two things beyond `disableOptionWhen()`, and both were measured rather
+than assumed:
+
+- **`in()` is widened to every role.** `CheckboxList` builds that rule from the *enabled*
+  options, so a record holding a locked role could not be saved at all — «The selected roles
+  is invalid», about a box the editor cannot even reach.
+- **The write is taken over.** Widening the rule alone would let a request check a locked
+  role the record never held. What gets saved is what the editor may hand out, plus what the
+  record already held and they cannot touch; the request decides neither.
+
+Which is the whole point: without it, editing somebody's name would quietly strip the roles
+you were never allowed to grant.
+
+---
+
 ## The roles of a record
 
 The package ships a relation manager, because the relationship is spatie's rather than

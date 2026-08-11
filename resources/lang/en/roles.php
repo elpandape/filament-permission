@@ -12,6 +12,16 @@ return [
      * The relation manager a consuming application registers on whatever resource
      * administers the model that holds roles.
      */
+    /*
+     * The field a consuming application puts on the form that creates or edits whatever
+     * holds roles.
+     */
+    'field' => [
+        'label' => 'Roles',
+        'note' => 'A role you may not hand out is shown locked, and stays as it is.',
+        'carries' => '{0}carries nothing|{1}carries one permission|[2,*]carries :count permissions',
+    ],
+
     'relation' => [
         'title' => 'Roles',
         'permissions' => 'Permissions',

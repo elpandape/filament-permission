@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace ElPandaPe\FilamentPermission\Tests\Fixtures\Filament\Resources\Security\Users;
 
+use ElPandaPe\FilamentPermission\Filament\Forms\RolesField;
 use ElPandaPe\FilamentPermission\Filament\RelationManagers\RolesRelationManager;
 use ElPandaPe\FilamentPermission\Tests\Fixtures\Filament\Resources\Security\Users\Pages\EditUser;
 use ElPandaPe\FilamentPermission\Tests\Fixtures\Filament\Resources\Security\Users\Pages\ListUsers;
@@ -25,7 +26,7 @@ final class UserResource extends Resource
 
     public static function form(Schema $schema): Schema
     {
-        return $schema->components([TextInput::make('name')]);
+        return $schema->components([TextInput::make('name'), RolesField::make()]);
     }
 
     /** @return array<int, class-string> */
