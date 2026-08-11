@@ -789,6 +789,23 @@ the catalogue does not declare is listed apart rather than hidden, because that 
 thing here worth a second look. **Open the role** goes to its detail screen, and asks the
 same question the roles screen asks about who may read it.
 
+Both are drawn as icons — a key and an eye — because two of them sit beside a role's name
+and their labels are longer than the name they follow. The label stays as the accessible
+name and comes back as the tooltip, so nothing is lost by not printing it. Either icon can
+be replaced:
+
+```php
+// config/filament-permissions.php
+'relation' => [
+    'view_icon' => Heroicon::OutlinedEye,
+    'permissions_icon' => Heroicon::OutlinedKey,
+],
+```
+
+Same shape as `navigation.icon`: an icon name as a string, or any backed enum. A
+configuration published before these keys existed keeps the two defaults rather than
+losing the buttons' only visible content.
+
 ---
 
 ## Configuration

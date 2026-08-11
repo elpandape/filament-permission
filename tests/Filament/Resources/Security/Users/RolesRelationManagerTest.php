@@ -9,6 +9,7 @@ use ElPandaPe\FilamentPermission\Tests\Fixtures\Policies\RolePolicy;
 use ElPandaPe\FilamentPermission\Tests\Fixtures\Policies\UserPolicy;
 use ElPandaPe\FilamentPermission\Tests\TestCase;
 use Filament\Actions\Testing\TestAction;
+use Filament\Support\Icons\Heroicon;
 use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Gate;
@@ -76,6 +77,20 @@ function modalOf(User $owner, Role $role): string
     $content = $component->getMountedAction()?->getModalContent();
 
     return $content->toHtml();
+}
+
+/** One of the row actions, resolved against a record so its closures can be asked. */
+function actionOf(User $owner, string $name, Role $role): Filament\Actions\Action
+{
+    /** @var RolesRelationManager $component */
+    $component = manager($owner)->instance();
+
+    $action = $component->getTable()->getAction($name);
+
+    expect($action)->toBeInstanceOf(Filament\Actions\Action::class);
+
+    /** @var Filament\Actions\Action $action */
+    return $action->record($role);
 }
 
 /** @return Testable<Component> */
@@ -228,4 +243,37 @@ test('the link to the role obeys whoever decides who reads a role', function ():
     editorWho('security/roles.viewAny', 'security/roles.view', 'security/users.update');
 
     manager($owner)->assertActionVisible(TestAction::make('view')->table($role));
+});
+
+test('the two reading actions are icons, and the panel can choose which', function (): void {
+    editorWho('security/roles.viewAny', 'security/roles.view', 'security/users.update');
+
+    $owner = holder();
+    $owner->assignRole(roleWith('editor'));
+
+    $role = Role::query()->where('name', 'editor')->firstOrFail();
+
+    expect(actionOf($owner, 'view', $role)->getIcon())->toBe(Heroicon::OutlinedEye)
+        ->and(actionOf($owner, 'permissions', $role)->getIcon())->toBe(Heroicon::OutlinedKey)
+        ->and(actionOf($owner, 'view', $role)->getTooltip())->toBe('Open the role');
+
+    config()->set('filament-permissions.relation.view_icon', 'heroicon-o-finger-print');
+    config()->set('filament-permissions.relation.permissions_icon', 'heroicon-o-lock-closed');
+
+    expect(actionOf($owner, 'view', $role)->getIcon())->toBe('heroicon-o-finger-print')
+        ->and(actionOf($owner, 'permissions', $role)->getIcon())->toBe('heroicon-o-lock-closed');
+});
+
+test('a configuration published before those keys existed keeps its icons', function (): void {
+    editorWho('security/roles.viewAny', 'security/roles.view', 'security/users.update');
+
+    $owner = holder();
+    $owner->assignRole(roleWith('editor'));
+
+    config()->set('filament-permissions.relation');
+
+    $role = Role::query()->where('name', 'editor')->firstOrFail();
+
+    expect(actionOf($owner, 'view', $role)->getIcon())->toBe(Heroicon::OutlinedEye)
+        ->and(actionOf($owner, 'permissions', $role)->getIcon())->toBe(Heroicon::OutlinedKey);
 });

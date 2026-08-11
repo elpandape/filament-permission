@@ -16,7 +16,17 @@ test('the configuration exposes exactly the documented groups', function (): voi
     /** @var array<string, mixed> $config */
     $config = config('filament-permissions');
     expect(array_keys($config))
-        ->toBe(['policies', 'discovery', 'custom', 'navigation', 'super_admin', 'grants', 'key', 'labels', 'scopes']);
+        ->toBe(['policies', 'discovery', 'custom', 'navigation', 'relation', 'super_admin', 'grants', 'key', 'labels', 'scopes']);
+});
+
+test('the relation group names an icon for each of the two reading actions', function (): void {
+    /** @var array<string, mixed> $packaged */
+    $packaged = require __DIR__.'/../config/filament-permissions.php';
+
+    expect($packaged['relation'])->toBe([
+        'view_icon' => Heroicon::OutlinedEye,
+        'permissions_icon' => Heroicon::OutlinedKey,
+    ]);
 });
 
 test('the custom group declares nothing by default', function (): void {

@@ -7,6 +7,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.8.0] - 2026-08-11
+
+### Changed
+
+- **The relation manager's two reading actions are icon buttons** — a key for *what it
+  carries*, an eye for *open the role*. Two of them sit beside a role's name and their
+  labels are longer than the name they follow; the label stays as the accessible name and
+  returns as the tooltip, so nothing is lost by not printing it.
+
+### Added
+
+- **`relation.view_icon` and `relation.permissions_icon`**, so a panel can choose its own.
+  Same shape as `navigation.icon`: an icon name as a string, or any backed enum. Both are
+  read with the package's own as a fallback rather than from the configuration alone — a
+  project that published the file before these keys existed has no `relation` block, and
+  reading that as «no icon» would take the buttons' only visible content away on upgrade.
+
+
 ## [1.7.0] - 2026-08-11
 
 ### Added

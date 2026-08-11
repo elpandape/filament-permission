@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace ElPandaPe\FilamentPermission\Filament\RelationManagers;
 
+use BackedEnum;
 use ElPandaPe\FilamentPermission\Authorization\AssignableRole;
 use ElPandaPe\FilamentPermission\Authorization\PrivilegedRole;
 use ElPandaPe\FilamentPermission\Catalog\PermissionCatalog;
@@ -20,6 +21,7 @@ use Filament\Tables\Table;
 use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\Gate;
 use Spatie\Permission\Contracts\Role as RoleContract;
 use Spatie\Permission\Models\Role;
@@ -118,7 +120,12 @@ class RolesRelationManager extends RelationManager
                 // shape for deciding, and this is the shape for being told.
                 Action::make('permissions')
                     ->label(trans('filament-permissions::roles.relation.permissions_action'))
-                    ->icon(Heroicon::OutlinedListBullet)
+                    ->icon($this->icon('permissions_icon', Heroicon::OutlinedKey))
+                    // Drawn as an icon: two of these sit beside a role's name, and their
+                    // labels are longer than the name they follow. `iconButton()` keeps the
+                    // label as the accessible name, and the tooltip puts it back on hover.
+                    ->iconButton()
+                    ->tooltip(trans('filament-permissions::roles.relation.permissions_action'))
                     ->color('gray')
                     ->modalHeading(fn (Model $record): string => trans('filament-permissions::roles.relation.permissions_heading', ['role' => $this->nameOf($record)]))
                     ->modalContent(fn (Model $record): Htmlable => PermissionMatrixRender::rolePermissions(
@@ -129,7 +136,9 @@ class RolesRelationManager extends RelationManager
                     ->modalCancelActionLabel(trans('filament-permissions::roles.relation.close')),
                 Action::make('view')
                     ->label(trans('filament-permissions::roles.relation.view'))
-                    ->icon(Heroicon::OutlinedArrowTopRightOnSquare)
+                    ->icon($this->icon('view_icon', Heroicon::OutlinedEye))
+                    ->iconButton()
+                    ->tooltip(trans('filament-permissions::roles.relation.view'))
                     ->color('gray')
                     ->url(fn (Model $record): string => RoleResource::getUrl('view', ['record' => $record]))
                     // The roles screen decides who reads a role; this only carries them
@@ -144,6 +153,20 @@ class RolesRelationManager extends RelationManager
                         && Gate::allows('update', $this->getOwnerRecord())),
             ])
             ->emptyStateHeading(trans('filament-permissions::roles.relation.empty'));
+    }
+
+    /**
+     * An icon the consuming application may replace, falling back to the package's own.
+     *
+     * Read with a default rather than from the configuration alone, because a project that
+     * published the file before these keys existed has no `relation` block in it: reading
+     * that as «no icon» would take the buttons' only visible content away on upgrade.
+     */
+    private function icon(string $key, Heroicon $fallback): string|BackedEnum
+    {
+        $icon = Config::get('filament-permissions.relation.'.$key);
+
+        return is_string($icon) || $icon instanceof BackedEnum ? $icon : $fallback;
     }
 
     /**
