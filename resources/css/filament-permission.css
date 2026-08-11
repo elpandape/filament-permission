@@ -378,10 +378,18 @@
     padding: 0.35rem 0;
 }
 
+/*
+ * Square, so that two granted cells side by side read as one band.
+ *
+ * Rounded, they meet at a pinch: the two curves leave a notch between them that looks like
+ * a hole in the tint rather than the edge of anything. Cells sit flush against each other
+ * with no gap, so squaring the corners is all it takes for a run to close up. Hover keeps
+ * its radius — it is one cell at a time and never adjoins itself.
+ */
 .fp-cell-granted,
 label.fp-cell:has(input[type="checkbox"]:checked) {
     background-color: color-mix(in oklab, var(--fp-scope) 10%, transparent);
-    border-radius: 0.375rem;
+    border-radius: 0;
 }
 
 label.fp-cell {
@@ -921,6 +929,63 @@ label.fp-single-row:hover {
        and a list has no column for it to hold a place in. */
     .fp-cell-void {
         display: none;
+    }
+
+    /*
+     * No tint on the line. In a column the tint told a granted cell from an empty one at a
+     * glance, across twelve of them; in a list the control is right there at the end of
+     * every line, saying the same thing louder, and a banded background behind full-width
+     * rows reads as stripes nobody asked for.
+     */
+    .fp-cell-granted,
+    label.fp-cell:has(input[type="checkbox"]:checked),
+    label.fp-cell:hover {
+        background-color: transparent;
+    }
+
+    /*
+     * The box becomes a switch.
+     *
+     * A checkbox is right in a grid, where a column of them is read down and compared; a
+     * line with one control at its end is a setting, and a switch is what says so. It is
+     * the same input either way — appearance is taken off it and the track and knob drawn
+     * on the element itself, so nothing about what it writes changes.
+     */
+    .fi-fo-checkbox-list .fp-cell input[type="checkbox"] {
+        appearance: none;
+        position: relative;
+        inline-size: 2.25rem;
+        block-size: 1.375rem;
+        border-radius: 9999px;
+        /* A named grey, not `currentColor`: inside a cell that resolves to whatever the
+           band tinted, and an amber track at 20% reads as half switched on. */
+        background-color: color-mix(in oklab, var(--gray-500) 55%, transparent);
+        transition: background-color 0.15s ease;
+    }
+
+    .fi-fo-checkbox-list .fp-cell input[type="checkbox"]::after {
+        content: "";
+        position: absolute;
+        inset-block-start: 0.1875rem;
+        inset-inline-start: 0.1875rem;
+        inline-size: 1rem;
+        block-size: 1rem;
+        border-radius: 9999px;
+        background-color: #fff;
+        box-shadow: 0 1px 2px rgb(0 0 0 / 0.3);
+        transition: transform 0.15s ease;
+    }
+
+    .fi-fo-checkbox-list .fp-cell input[type="checkbox"]:checked {
+        background-color: var(--primary-600);
+    }
+
+    .fi-fo-checkbox-list .fp-cell input[type="checkbox"]:checked::after {
+        transform: translateX(0.875rem);
+    }
+
+    .fi-fo-checkbox-list .fp-cell input[type="checkbox"]:disabled {
+        opacity: 0.5;
     }
 
     /*

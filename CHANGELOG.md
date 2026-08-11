@@ -7,6 +7,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.4.0] - 2026-08-11
+
+### Changed
+
+- **The box is a switch on a narrow screen, and the line behind it is plain.** A checkbox is
+  right in a grid, where a column of them is read down and compared; a line with one control
+  at its end is a setting, and a switch says so. It is the same input either way —
+  `appearance` comes off it and the track and knob are drawn on the element itself — so
+  nothing about what it writes changes.
+- **The tint behind a granted line is gone with it.** In a column that tint told a granted
+  cell from an empty one across twelve of them at a glance; behind a full-width row, with
+  the control right there at the end of every line saying the same thing louder, it read as
+  stripes nobody asked for.
+- **A run of granted cells is one band, not a row of notches.** The tint was rounded, so two
+  granted cells side by side met at a pinch that looked like a hole in it rather than the
+  edge of anything. Cells sit flush with no gap between them, so squaring that corner is all
+  it takes for a run to close up. Hover keeps its radius: it is one cell at a time and never
+  adjoins itself.
+
 ## [1.3.1] - 2026-08-11
 
 ### Fixed
