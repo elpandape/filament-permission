@@ -679,15 +679,29 @@ label.fp-single-row:hover {
 }
 
 /*
- * The two folding buttons come off a wide screen when the only thing that folds is a grid
- * row, because a row folds only where it is drawn as a card — which is a narrow screen.
+ * The grid's own components sit flush.
+ *
+ * A schema puts a gap between what it holds, which is right for cards and wrong for the
+ * head and rows of one grid: 24px of nothing between a column heading and the row it heads.
+ * The card that used to hold them said `gap(false)`, and that setting lives on a schema
+ * rather than on a component, so the container this package puts there says it here instead.
+ */
+.fp-grid-wrap.fi-sc,
+.fp-grid-wrap > .fi-sc {
+    gap: 0;
+}
+
+/*
+ * The two folding buttons belong to the narrow layout.
+ *
+ * There they fold the entities, which is the one place folding saves anything: a card of
+ * twelve lines each, one per entity. On a wide screen the grid is two rows and every card
+ * there is a heading away from being read, so a pair of buttons for it is furniture.
  * Taken away rather than hidden: a button that is only invisible still answers a keyboard.
  */
 @media (min-width: 640px) {
-    .fp-toolbar[data-fold="rows"] > :nth-child(2),
-    .fp-toolbar[data-fold="rows"] > :nth-child(3),
-    .fp-toolbar[data-fold="none"] > :nth-child(2),
-    .fp-toolbar[data-fold="none"] > :nth-child(3) {
+    .fp-toolbar > :nth-child(2),
+    .fp-toolbar > :nth-child(3) {
         display: none;
     }
 }

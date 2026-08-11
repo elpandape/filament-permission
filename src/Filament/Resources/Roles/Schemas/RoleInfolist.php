@@ -83,37 +83,6 @@ final class RoleInfolist
         ];
     }
 
-    /**
-     * What the two folding buttons have to work on: cards, rows, or nothing.
-     *
-     * A card folds at any width. A grid row folds only where it is drawn as one, which is a
-     * narrow screen — so on a wide one a screen with nothing but a grid has two buttons that
-     * move nothing, and the stylesheet takes them away by reading this.
-     */
-    private static function foldable(PermissionCatalog $catalog): string
-    {
-        $cards = false;
-        $rows = false;
-
-        foreach ($catalog->entities() as $entity) {
-            if (count($catalog->abilitiesFor($entity->key)) === 1) {
-                $cards = true;
-
-                continue;
-            }
-
-            PermissionMatrixLayout::drawsGrid($entity->origin)
-                ? $rows = true
-                : $cards = true;
-        }
-
-        return match (true) {
-            $cards => 'cards',
-            $rows => 'rows',
-            default => 'none',
-        };
-    }
-
     /** @return array<int, Component> */
     private static function granted(Role $record, PermissionCatalog $catalog): array
     {
@@ -127,7 +96,7 @@ final class RoleInfolist
         if ($tabs !== []) {
             $components[] = Flex::make(self::toolbar($catalog))
                 ->verticalAlignment(VerticalAlignment::Center)
-                ->extraAttributes(['class' => 'fp-toolbar', 'data-fold' => self::foldable($catalog)]);
+                ->extraAttributes(['class' => 'fp-toolbar']);
             $components[] = Tabs::make(trans('filament-permissions::roles.tabs.origin_aria_label'))->tabs($tabs);
             $components[] = Text::make(PermissionMatrixRender::legend(self::declaredAbilities($catalog)));
         }

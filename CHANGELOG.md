@@ -7,6 +7,30 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.5.1] - 2026-08-11
+
+### Fixed
+
+- **The grid came apart when its card went.** A schema puts a gap between what it holds,
+  which is right for cards and wrong for the head and rows of one grid: 24px of nothing
+  between a column heading and the row it heads, and again between the rows. The card that
+  went used to say `gap(false)`, and that setting lives on a schema rather than on a
+  component, so the container this package puts there says it in the stylesheet instead. The
+  three measure 0 again.
+
+### Changed
+
+- **The two folding buttons belong to the narrow layout, and are taken off the wide one.**
+  There they fold the entities, which is the one place folding saves anything — a card of
+  twelve lines each, one per entity. On a wide screen the grid is a couple of rows and every
+  card is a heading away from being read, so a pair of buttons for it is furniture. This
+  replaces `1.5.0`'s rule, which kept them wherever any card could fold.
+
+### Removed
+
+- `RoleForm::foldable()` and `RoleInfolist::foldable()`, and the `data-fold` attribute they
+  wrote, which the rule above no longer consults.
+
 ## [1.5.0] - 2026-08-11
 
 ### Changed

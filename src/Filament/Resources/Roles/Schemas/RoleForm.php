@@ -20,6 +20,7 @@ use Filament\Forms\Components\TextInput;
 use Filament\Schemas\Components\Callout;
 use Filament\Schemas\Components\Component;
 use Filament\Schemas\Components\Flex;
+use Filament\Schemas\Components\Group;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Tabs;
 use Filament\Schemas\Components\Tabs\Tab;
@@ -122,11 +123,7 @@ final class RoleForm
 
         $components[] = Flex::make(self::toolbar($catalog, $grantable))
             ->verticalAlignment(VerticalAlignment::Center)
-            // `data-fold` says what the two folding buttons have to work on, and the
-            // stylesheet takes them off a wide screen when the answer is «rows»: a row
-            // folds only where it is drawn as a card, which is a narrow screen, so on a
-            // wide one they would be two buttons that move nothing.
-            ->extraAttributes(['class' => 'fp-toolbar', 'data-fold' => self::foldable($catalog, $grantable)]);
+            ->extraAttributes(['class' => 'fp-toolbar']);
 
         $components[] = Tabs::make(trans('filament-permissions::roles.tabs.origin_aria_label'))
             ->tabs(self::tabs($catalog, $grantable));
@@ -223,7 +220,7 @@ final class RoleForm
             );
 
             if ($multi !== [] && PermissionMatrixLayout::drawsGrid($origin)) {
-                $content = [...$content, ...self::grid($multi)];
+                $content[] = self::grid($multi);
             } else {
                 foreach ($multi as $row) {
                     $card = self::card($row['entity'], $row['abilities'], self::optionsFrom($row['entity'], $row['abilities']));
@@ -308,9 +305,8 @@ final class RoleForm
      * matches nothing in it. The head carries that itself, and the rows always did.
      *
      * @param  array<int, array{entity: Entity, abilities: array<int, Ability>}>  $rows
-     * @return array<int, Component>
      */
-    private static function grid(array $rows): array
+    private static function grid(array $rows): Group
     {
         $declared = [];
 
@@ -322,13 +318,22 @@ final class RoleForm
 
         $show = PermissionMatrixLayout::groupSearchJs(array_column($rows, 'entity'));
 
-        return [
-            Text::make(PermissionMatrixRender::gridHead($columns, $show))->columnSpanFull(),
-            ...array_map(
-                fn (array $row): CheckboxList => self::gridRow($row, $columns)->columnSpanFull(),
-                $rows,
-            ),
-        ];
+        return Group::make()
+            // A container for the layout and nothing else — no heading, no border, no fold.
+            // It is here because a schema puts a gap between its components and the rows of
+            // a grid have to sit flush: the card that went used to say `gap(false)`, and
+            // that setting lives on a schema, not on a component. The stylesheet takes the
+            // gap off this one by name.
+            ->extraAttributes(['class' => 'fp-grid-wrap'])
+            ->columnSpanFull()
+            ->columns(1)
+            ->schema([
+                Text::make(PermissionMatrixRender::gridHead($columns, $show)),
+                ...array_map(
+                    fn (array $row): CheckboxList => self::gridRow($row, $columns),
+                    $rows,
+                ),
+            ]);
     }
 
     /**
@@ -525,43 +530,6 @@ final class RoleForm
             ...PermissionMatrixCollapse::collapseAllAction(self::cardIds($catalog, $grantable)),
             ...self::bulkActions($catalog, $grantable),
         ];
-    }
-
-    /**
-     * What the two folding buttons have to work on: cards, rows, or nothing.
-     *
-     * A card folds at any width. A grid row folds only where it is drawn as one, which is a
-     * narrow screen — so on a wide one a screen with nothing but a grid has two buttons that
-     * move nothing, and the stylesheet takes them away by reading this.
-     *
-     * @param  array<string, string>  $grantable
-     */
-    private static function foldable(PermissionCatalog $catalog, array $grantable): string
-    {
-        $cards = false;
-        $rows = false;
-
-        foreach ($catalog->entities() as $entity) {
-            if (self::abilitiesFor($catalog, $entity, $grantable) === []) {
-                continue;
-            }
-
-            if (count($catalog->abilitiesFor($entity->key)) === 1) {
-                $cards = true;
-
-                continue;
-            }
-
-            PermissionMatrixLayout::drawsGrid($entity->origin)
-                ? $rows = true
-                : $cards = true;
-        }
-
-        return match (true) {
-            $cards => 'cards',
-            $rows => 'rows',
-            default => 'none',
-        };
     }
 
     /**
