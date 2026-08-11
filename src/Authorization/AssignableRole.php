@@ -13,8 +13,7 @@ use Spatie\Permission\Contracts\Role as RoleContract;
  * A role is assignable only when every permission in it is one `GrantablePermissions`
  * would offer: otherwise an editor who may grant nothing could hand out everything.
  *
- * The privileged role is refused whatever the editor holds. It is the way back in, and
- * that is handed over from the command line rather than from a screen.
+ * The privileged role answers to a rule of its own — see below.
  */
 final class AssignableRole
 {
@@ -23,8 +22,12 @@ final class AssignableRole
         /** @var string $name */
         $name = $role->getAttribute('name');
 
+        // Only a holder hands on the privileged role. Refusing it to everybody protected
+        // nothing — a super admin can grant a role the whole catalogue and hand that over
+        // instead — while refusing it to non-holders is the whole point, and this does not
+        // leak through `grants.unrestricted` the way the general rule would.
         if (PrivilegedRole::is($name)) {
-            return false;
+            return CurrentUser::holdsRole($name);
         }
 
         $grantable = GrantablePermissions::from(PermissionCatalog::discovered());

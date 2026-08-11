@@ -806,9 +806,13 @@ What it refuses is the interesting part.
   grant nothing could hand somebody a role that grants everything, and the matrix would be
   theatre. The list is narrowed at the query rather than filtered afterwards, so the action
   writes only what it offered.
-- **The privileged role is offered to nobody**, whatever the editor holds, and **cannot be
-  taken away** either. It is the way back in, and a way back in that a screen can hand over
-  or remove is not one: it is assigned deliberately, from the command line.
+- **The privileged role is handed on by a holder and by nobody else.** Refusing it to
+  everybody protected nothing — a super admin can grant a role the whole catalogue and hand
+  that over instead — while refusing it to non-holders is the whole point. It is checked
+  against the role, not the permissions, so it does not leak through `grants.unrestricted`.
+- **Nobody takes it off its last holder.** A role can be taken back by whoever could have
+  handed it over, except that one: a panel with no holder of the privileged role is one
+  where nothing can be handed out at all, recoverable only from the command line.
 - **Attaching and detaching need permission to change the owner record**, not the role —
   what is being edited here is the person.
 - Reading the list needs whatever reading the roles screen needs; it asks the resource, so

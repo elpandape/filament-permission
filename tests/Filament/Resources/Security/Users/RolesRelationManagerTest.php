@@ -135,19 +135,30 @@ test('a role carrying more than the editor could grant is refused, not merely hi
     expect($owner->refresh()->hasRole('destroyer'))->toBeFalse();
 });
 
-test('the privileged role is handed to nobody, whatever the editor holds', function (): void {
+test('the privileged role is handed on by a holder and by nobody else', function (): void {
     config()->set('filament-permissions.super_admin.enabled', true);
     config()->set('filament-permissions.super_admin.role', 'super-admin');
 
+    $privileged = roleWith('super-admin');
+
+    // Everything the catalogue has, and still not the role: holding the permissions is
+    // not holding the way back in.
     $editor = editorWho('security/roles.viewAny', 'security/users.update');
     $editor->givePermissionTo(Permission::query()->pluck('name')->all());
 
     $owner = holder();
-    $privileged = roleWith('super-admin');
 
     manager($owner)->callAction(TestAction::make('attach')->table(), ['recordId' => $privileged->getKey()]);
 
     expect($owner->refresh()->hasRole('super-admin'))->toBeFalse();
+
+    $editor->assignRole($privileged);
+
+    manager($owner)
+        ->callAction(TestAction::make('attach')->table(), ['recordId' => $privileged->getKey()])
+        ->assertHasNoActionErrors();
+
+    expect($owner->refresh()->hasRole('super-admin'))->toBeTrue();
 });
 
 test('assigning a role from the table gives the record everything in it', function (): void {
@@ -164,20 +175,39 @@ test('assigning a role from the table gives the record everything in it', functi
         ->and($owner->hasPermissionTo('security/users.view'))->toBeTrue();
 });
 
-test('the privileged role cannot be taken away from a screen', function (): void {
+test('the last holder of the privileged role keeps it, and one of several does not', function (): void {
     config()->set('filament-permissions.super_admin.enabled', true);
     config()->set('filament-permissions.super_admin.role', 'super-admin');
 
+    $privileged = roleWith('super-admin');
+
+    $editor = editorWho('security/roles.viewAny', 'security/users.update');
+    $editor->givePermissionTo(Permission::query()->pluck('name')->all());
+    $editor->assignRole($privileged);
+
+    $owner = holder();
+    $owner->assignRole($privileged);
+
+    // Two hold it, so this one may lose it.
+    manager($owner)->assertActionVisible(TestAction::make('detach')->table($privileged));
+
+    $editor->removeRole($privileged);
+
+    // One left, and nobody takes the way back in away from them.
+    manager($owner)->assertActionHidden(TestAction::make('detach')->table($privileged));
+});
+
+test('a role the editor could not have handed out cannot be taken back either', function (): void {
     editorWho('security/roles.viewAny', 'security/users.update');
 
     $owner = holder();
+    $beyond = roleWith('mighty', 'security/users.forceDelete');
     $ordinary = roleWith('editor');
-    $privileged = roleWith('super-admin');
+    $owner->assignRole($beyond);
     $owner->assignRole($ordinary);
-    $owner->assignRole($privileged);
 
     manager($owner)
-        ->assertActionHidden(TestAction::make('detach')->table($privileged))
+        ->assertActionHidden(TestAction::make('detach')->table($beyond))
         ->assertActionVisible(TestAction::make('detach')->table($ordinary));
 });
 

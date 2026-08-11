@@ -7,6 +7,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.10.0] - 2026-08-11
+
+### Changed
+
+- **The privileged role is handed on by a holder, rather than by nobody.** Refusing it to
+  everybody protected nothing: a super admin can grant a role the whole catalogue and hand
+  that over instead, so the rule only added a longer, worse-named path to the same reach.
+  Refusing it to non-holders is the part that matters, and it stays. Checked against the
+  role and not its permissions, so it does not leak through `grants.unrestricted`.
+- **A role is taken back by whoever could have handed it over**, which the relation manager
+  did not ask before: it offered to detach anything but the privileged role, including
+  roles reaching further than the editor.
+- **Nobody takes the privileged role off its last holder.** That leaves a panel where
+  nothing can be handed out at all, recoverable only from the command line.
+
+### Added
+
+- `PrivilegedRole::isLastHolder()`.
+
+
 ## [1.9.0] - 2026-08-11
 
 ### Added

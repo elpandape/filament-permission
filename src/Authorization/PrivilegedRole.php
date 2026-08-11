@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace ElPandaPe\FilamentPermission\Authorization;
 
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use Spatie\Permission\Models;
 use Spatie\Permission\PermissionRegistrar;
 
 final class PrivilegedRole
@@ -30,6 +32,31 @@ final class PrivilegedRole
         return $name !== null && Str::lower($role) === Str::lower($name);
     }
 
+    /**
+     * Whether taking this role off that record would leave nobody holding it.
+     *
+     * The role is the way back in, and a way back in with no holder is a panel nobody can
+     * hand anything out in — recoverable only from the command line.
+     */
+    public static function isLastHolder(Model $record, string $role): bool
+    {
+        if (! self::is($role)) {
+            return false;
+        }
+
+        $pivot = Config::get('permission.table_names.model_has_roles');
+        $column = Config::get('permission.column_names.model_morph_key');
+
+        if (! is_string($pivot) || ! is_string($column)) {
+            return false;
+        }
+
+        $id = Models\Role::query()->where('name', $role)->value('id');
+
+        return DB::table($pivot)->where('role_id', $id)->count() === 1
+            && DB::table($pivot)->where('role_id', $id)->where($column, $record->getKey())->exists();
+    }
+
     public static function sync(PermissionRegistrar $registrar): void
     {
         $name = self::name();
@@ -38,7 +65,7 @@ final class PrivilegedRole
             return;
         }
 
-        /** @var class-string<\Spatie\Permission\Models\Role> $roleClass */
+        /** @var class-string<Models\Role> $roleClass */
         $roleClass = $registrar->getRoleClass();
 
         $role = $roleClass::query()->where('name', $name)->first();
@@ -47,7 +74,7 @@ final class PrivilegedRole
             return;
         }
 
-        /** @var class-string<\Spatie\Permission\Models\Permission> $permissionClass */
+        /** @var class-string<Models\Permission> $permissionClass */
         $permissionClass = $registrar->getPermissionClass();
 
         // Must run before the write: permissions inserted through the query builder fire no

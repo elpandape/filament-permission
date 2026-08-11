@@ -114,9 +114,13 @@ class RolesRelationManager extends RelationManager
                     ->visible(fn (Model $record): bool => RoleResource::canView($record)),
                 DetachAction::make()
                     ->label(trans('filament-permissions::roles.relation.detach'))
-                    // The privileged role is the way back in and is never detachable here.
-                    ->visible(fn (Model $record): bool => ! PrivilegedRole::is($this->nameOf($record))
-                        && Gate::allows('update', $this->getOwnerRecord())),
+                    // Taking a role back is the same trust as handing it over, so it asks
+                    // the same question — except for the last holder of the privileged
+                    // role, which nobody may remove: that leaves a panel where nothing can
+                    // be handed out at all.
+                    ->visible(fn (Model $record): bool => Gate::allows('update', $this->getOwnerRecord())
+                        && $this->assignable($record)
+                        && ! PrivilegedRole::isLastHolder($this->getOwnerRecord(), $this->nameOf($record))),
             ])
             ->emptyStateHeading(trans('filament-permissions::roles.relation.empty'));
     }
@@ -130,6 +134,14 @@ class RolesRelationManager extends RelationManager
         $icon = Config::get('filament-permissions.relation.'.$key);
 
         return is_string($icon) || $icon instanceof BackedEnum ? $icon : $fallback;
+    }
+
+    private function assignable(Model $record): bool
+    {
+        /** @var RoleContract&Model $role */
+        $role = $record;
+
+        return AssignableRole::is($role);
     }
 
     /** @return array<int, int|string> */

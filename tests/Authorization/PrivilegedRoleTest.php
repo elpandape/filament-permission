@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use ElPandaPe\FilamentPermission\Authorization\PrivilegedRole;
+use ElPandaPe\FilamentPermission\Tests\Fixtures\Models\Security\User;
 use ElPandaPe\FilamentPermission\Tests\TestCase;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
@@ -90,4 +91,12 @@ test('it does nothing when the configured role does not exist', function (): voi
 
     expect(Artisan::call('filament-permission:sync'))->toBe(0)
         ->and(Role::query()->count())->toBe(0);
+});
+
+test('it answers no when spatie is configured with something other than table and column names', function (): void {
+    config()->set('filament-permissions.super_admin.enabled', true);
+    config()->set('filament-permissions.super_admin.role', 'owner');
+    config()->set('permission.table_names.model_has_roles');
+
+    expect(PrivilegedRole::isLastHolder(new User, 'owner'))->toBeFalse();
 });
