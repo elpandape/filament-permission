@@ -118,8 +118,8 @@ return [
         'deselect_all' => 'Unmark everything here',
         'select_row' => 'Mark this whole row',
         'deselect_row' => 'Unmark this whole row',
-        'grant_all' => 'Grant all permissions',
-        'revoke_all' => 'Revoke all permissions',
+        'grant_all' => 'Grant all',
+        'revoke_all' => 'Revoke all',
     ],
 
     'callouts' => [

@@ -744,12 +744,37 @@ label.fp-single-row:hover {
         min-inline-size: 0;
     }
 
-    /* Filled, so a row of controls reads as a row and not as labels adrift in it. */
+    /*
+     * Filled and all of one height, so a row of controls reads as a row.
+     *
+     * Filament sizes them by what each one is rather than by where it sits: the field
+     * comes out 36px tall, a small button 32, and an action written as a link 20 — which
+     * beside the field left the two folding buttons riding 2px high, and beside its
+     * neighbour left the revoking one 12px short and 6px adrift. Stacked in a column
+     * nobody notices; laid side by side they read as a mistake.
+     */
     .fp-toolbar .fi-btn,
     .fp-toolbar .fi-link {
         inline-size: 100%;
+        min-block-size: 2.25rem;
+        align-items: center;
         justify-content: center;
         white-space: nowrap;
+    }
+
+    /*
+     * The one written as a link gets an outline of its own colour, and only here.
+     *
+     * On a wide screen it sits in a line of buttons and reads as the quieter of them,
+     * which is the point: revoking everything should not look like the easiest thing on
+     * the bar. In two columns that same quietness reads as a hole — a bordered control
+     * beside unbordered text looks like something failed to render. Same size, same
+     * shape, its own colour: a pair, still telling which is which.
+     */
+    .fp-toolbar > :nth-child(n + 4) .fi-link {
+        border-radius: 0.5rem;
+        padding-inline: 0.75rem;
+        box-shadow: inset 0 0 0 1px color-mix(in oklab, currentColor 40%, transparent);
     }
 
     /*
@@ -763,6 +788,7 @@ label.fp-single-row:hover {
     .fp-toolbar > :nth-child(2) .fi-btn,
     .fp-toolbar > :nth-child(3) .fi-btn {
         inline-size: 2.25rem;
+        block-size: 2.25rem;
         padding-inline: 0;
         font-size: 0;
     }

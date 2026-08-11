@@ -544,7 +544,7 @@ test('an editor who can grant nothing gets an explanation instead of an empty ma
 
     livewire(EditRole::class, ['record' => $role->getKey()])
         ->assertSee('There is no permission you can grant')
-        ->assertDontSee('Grant all permissions');
+        ->assertDontSee('Grant all');
 });
 
 test('marking everything marks every box the matrix draws and not one more', function (): void {

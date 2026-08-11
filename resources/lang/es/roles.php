@@ -114,8 +114,8 @@ return [
         'deselect_all' => 'Desmarcar todo aquí',
         'select_row' => 'Marcar toda esta fila',
         'deselect_row' => 'Desmarcar toda esta fila',
-        'grant_all' => 'Marcar todos los permisos',
-        'revoke_all' => 'Desmarcar todos los permisos',
+        'grant_all' => 'Marcar todo',
+        'revoke_all' => 'Desmarcar todo',
     ],
 
     'callouts' => [

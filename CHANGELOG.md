@@ -7,6 +7,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-08-10
+
+### Changed
+
+- **`grant_all` and `revoke_all` are shorter: «Grant all» and «Revoke all».** The words that
+  went are the ones the section is already titled with, and they were the difference between
+  fitting a phone and not: at 14px «Revoke all permissions» asks for about 150px and had 144.
+  A project that wants the longer wording back writes it in its own `lang/vendor` file.
+- **Every control on the toolbar is one height on a narrow screen.** Filament sizes them by
+  what each one is rather than by where it sits — the field 36px, a small button 32, an
+  action written as a link 20 — which left the folding buttons riding 2px high beside the
+  field and the revoking one 12px short and 6px adrift beside its neighbour. In a single
+  centred row nobody notices; laid out in two columns they read as a mistake, so there they
+  are made equal. The wide layout is untouched.
+- **The revoking action is outlined in its own colour on a narrow screen.** On a wide one it
+  is a link among buttons and reads as the quieter of them, which is deliberate: revoking
+  everything should not look like the easiest thing on the bar. In two columns that same
+  quietness reads as a hole, so it keeps the colour and takes the shape.
+
 ## [1.2.1] - 2026-08-10
 
 ### Changed
