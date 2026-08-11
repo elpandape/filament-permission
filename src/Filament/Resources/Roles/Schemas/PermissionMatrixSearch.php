@@ -15,6 +15,10 @@ use Illuminate\Support\HtmlString;
  *
  * Filament's panel CSS ships purged to the classes its own Blade views reference, so plain
  * Tailwind utilities such as `w-full` render unstyled here.
+ *
+ * The width cap lives in the stylesheet under `.fp-search` and not in a `style` attribute,
+ * because a narrow screen has to lift it: the box takes the row there, and an inline style
+ * is the one thing a media query cannot outrank.
  */
 final class PermissionMatrixSearch
 {
@@ -26,7 +30,7 @@ final class PermissionMatrixSearch
     {
         return Text::make(new HtmlString(Blade::render(<<<'BLADE'
             <label for="permission-matrix-search" class="fi-sr-only">{{ $label }}</label>
-            <x-filament::input.wrapper :prefix-icon="$icon" style="max-inline-size: 16rem;">
+            <x-filament::input.wrapper :prefix-icon="$icon" class="fp-search">
                 <x-filament::input
                     type="search"
                     id="permission-matrix-search"

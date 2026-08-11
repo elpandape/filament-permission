@@ -671,6 +671,14 @@ label.fp-single-row:hover {
 }
 
 /*
+ * The search box is capped so it does not eat a wide toolbar. Kept here rather than in a
+ * `style` attribute so that the narrow layout can lift it — see the media query below.
+ */
+.fp-search {
+    max-inline-size: 16rem;
+}
+
+/*
  * The toggle belongs to the card a narrow screen draws. Above that width the row is a row
  * and there is nothing to fold, so it is not drawn at all rather than hidden — a button
  * that is only invisible is still reachable by keyboard, and this one would then fold a
@@ -728,6 +736,18 @@ label.fp-single-row:hover {
      */
     .fp-toolbar > :first-child {
         flex: 1 1 55%;
+    }
+
+    /*
+     * The box fills what its cell was given. Capped, it stopped at 16rem and left the hole
+     * between itself and the two buttons beside it — 61px of it, measured in a cell of 317.
+     */
+    .fp-search {
+        max-inline-size: none;
+    }
+
+    .fp-toolbar > :first-child > * {
+        inline-size: 100%;
     }
 
     .fp-toolbar > :nth-child(2),

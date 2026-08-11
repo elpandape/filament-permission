@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.3.1] - 2026-08-11
+
+### Fixed
+
+- **A hole between the search box and the buttons beside it on a narrow screen.** The box is
+  capped at `16rem` so it does not eat a wide toolbar, and the cap was written as a `style`
+  attribute — which is the one thing a media query cannot outrank. Measured at a 405px
+  toolbar: a cell 317px wide holding a box of 256, leaving 61px of nothing before the gap.
+  The cap now lives in the stylesheet as `.fp-search`, where the narrow layout lifts it and
+  the wide one keeps it exactly as it was.
+
 ## [1.3.0] - 2026-08-10
 
 ### Changed
