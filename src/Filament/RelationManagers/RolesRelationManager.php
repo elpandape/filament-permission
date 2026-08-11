@@ -27,24 +27,10 @@ use Spatie\Permission\Contracts\Role as RoleContract;
 use Spatie\Permission\Models\Role;
 
 /**
- * The roles a record holds, listed wherever that record is administered.
+ * The roles a record holds. Register it in the owning resource's `getRelations()`.
  *
- * It is shipped and not generated because the relationship is spatie's, not the consuming
- * application's: any model with `HasRoles` has `roles()`, and every panel that administers
- * one wants the same table. Register it on the resource that owns the model:
- *
- * ```php
- * public static function getRelations(): array
- * {
- *     return [RolesRelationManager::class];
- * }
- * ```
- *
- * What it may not do is more interesting than what it does. Attaching a role hands over
- * everything in it in one action, so the list of what can be attached is narrowed by the
- * same rule that decides what may be ticked on the roles screen — see `AssignableRole`.
- * Without that, an editor who may grant nothing could hand somebody a role that grants
- * everything, and the whole matrix would be theatre.
+ * Attaching hands over every permission in the role at once, so what can be attached is
+ * narrowed by `AssignableRole` — the same rule the roles screen applies to one checkbox.
  */
 class RolesRelationManager extends RelationManager
 {
@@ -58,14 +44,8 @@ class RolesRelationManager extends RelationManager
     }
 
     /**
-     * Reading somebody's roles is reading roles: the answer is whatever the roles screen
-     * itself would answer, and it is asked through the resource rather than the Gate.
-     *
-     * The difference matters in a panel that has not written a policy for the role model.
-     * Asking the Gate there denies everybody, including whoever the roles screen lets in;
-     * asking the resource gives the same answer the screen gives, which in that case is
-     * the package's usual «no policy, no question» — the thing the boot guard exists to
-     * stop, and not this class's to decide differently.
+     * Asked of the resource, not the Gate: without a policy for the role model the Gate
+     * denies everybody, including whoever the roles screen itself lets in.
      */
     public static function canViewForRecord(Model $ownerRecord, string $pageClass): bool
     {
@@ -86,8 +66,6 @@ class RolesRelationManager extends RelationManager
                     ->badge()
                     ->color('gray')
                     ->toggleable(),
-                // What the role actually carries. A name says nothing about reach, and
-                // this table is where somebody decides to hand that reach to a person.
                 TextColumn::make('permissions_count')
                     ->label(trans('filament-permissions::roles.relation.permissions'))
                     ->counts('permissions')
@@ -103,9 +81,7 @@ class RolesRelationManager extends RelationManager
                     ->recordSelect(fn (Select $select): Select => $select
                         ->label(trans('filament-permissions::roles.resource.model_label'))
                         ->helperText(trans('filament-permissions::roles.relation.attach_note')))
-                    // Narrowed rather than filtered afterwards: a select that offers a role
-                    // and then refuses it teaches nothing, and `AttachAction` resolves what
-                    // it writes from this same query.
+                    // Narrowed here because `AttachAction` writes what this query offers.
                     ->recordSelectOptionsQuery(fn (Builder $query): Builder => $query->whereIn(
                         (new Role)->getKeyName(),
                         $this->assignableKeys(),
@@ -113,17 +89,11 @@ class RolesRelationManager extends RelationManager
                     ->visible(fn (): bool => Gate::allows('update', $this->getOwnerRecord())),
             ])
             ->recordActions([
-                // Reading what a role carries without leaving the person's ficha, because
-                // that is the question this table raises and the answer is two clicks away
-                // otherwise. Only what the role holds is listed: the grid on the role's own
-                // screen draws the whole catalogue and marks what is granted, which is the
-                // shape for deciding, and this is the shape for being told.
                 Action::make('permissions')
                     ->label(trans('filament-permissions::roles.relation.permissions_action'))
                     ->icon($this->icon('permissions_icon', Heroicon::OutlinedKey))
-                    // Drawn as an icon: two of these sit beside a role's name, and their
-                    // labels are longer than the name they follow. `iconButton()` keeps the
-                    // label as the accessible name, and the tooltip puts it back on hover.
+                    // Icon only: the label is longer than the role name it sits beside.
+                    // `iconButton()` keeps it as the accessible name; the tooltip shows it.
                     ->iconButton()
                     ->tooltip(trans('filament-permissions::roles.relation.permissions_action'))
                     ->color('gray')
@@ -141,14 +111,10 @@ class RolesRelationManager extends RelationManager
                     ->tooltip(trans('filament-permissions::roles.relation.view'))
                     ->color('gray')
                     ->url(fn (Model $record): string => RoleResource::getUrl('view', ['record' => $record]))
-                    // The roles screen decides who reads a role; this only carries them
-                    // there, so it asks the same question rather than a second one.
                     ->visible(fn (Model $record): bool => RoleResource::canView($record)),
                 DetachAction::make()
                     ->label(trans('filament-permissions::roles.relation.detach'))
-                    // The privileged role is the way back in, and a way back in that can be
-                    // taken away from a screen is not one. Everything else may go: taking a
-                    // role away only ever narrows what somebody can do.
+                    // The privileged role is the way back in and is never detachable here.
                     ->visible(fn (Model $record): bool => ! PrivilegedRole::is($this->nameOf($record))
                         && Gate::allows('update', $this->getOwnerRecord())),
             ])
@@ -156,11 +122,8 @@ class RolesRelationManager extends RelationManager
     }
 
     /**
-     * An icon the consuming application may replace, falling back to the package's own.
-     *
-     * Read with a default rather than from the configuration alone, because a project that
-     * published the file before these keys existed has no `relation` block in it: reading
-     * that as «no icon» would take the buttons' only visible content away on upgrade.
+     * Falls back to the package's own: a configuration published before these keys existed
+     * has no `relation` block, and reading that as «no icon» would empty the buttons.
      */
     private function icon(string $key, Heroicon $fallback): string|BackedEnum
     {
@@ -169,11 +132,7 @@ class RolesRelationManager extends RelationManager
         return is_string($icon) || $icon instanceof BackedEnum ? $icon : $fallback;
     }
 
-    /**
-     * The keys of every role this editor may hand over.
-     *
-     * @return array<int, int|string>
-     */
+    /** @return array<int, int|string> */
     private function assignableKeys(): array
     {
         $keys = [];
@@ -193,13 +152,10 @@ class RolesRelationManager extends RelationManager
         return $keys;
     }
 
-    /**
-     * @return array<int, string>
-     */
+    /** @return array<int, string> */
     private function permissionsOf(Model $record): array
     {
-        // Read through the contract rather than off the model: which class a role is comes
-        // from spatie's configuration, and the analyser only knows the base model.
+        // Through the contract: which class a role is comes from spatie's configuration.
         /** @var RoleContract&Model $role */
         $role = $record;
 

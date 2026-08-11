@@ -38,11 +38,8 @@ return [
     ],
 
     /*
-     * The icons the relation manager puts on its two reading actions, which it draws as
-     * icon buttons: a row of them beside a role's name is read by shape, and the words
-     * would be longer than the name they sit next to. Same shape as `navigation.icon` —
-     * an icon name as a string, or any backed enum. The label stays as the accessible
-     * name and as the tooltip, so nothing is lost by not printing it.
+     * The icons on the relation manager's two reading actions, which it draws as icon
+     * buttons. Same shape as `navigation.icon`: a name as a string, or any backed enum.
      */
     'relation' => [
         'view_icon' => Filament\Support\Icons\Heroicon::OutlinedEye,

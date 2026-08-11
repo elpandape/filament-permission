@@ -1093,12 +1093,7 @@ label.fp-single-row:hover {
     }
 }
 
-/*
- * What a role carries, in the modal the roles table opens.
- *
- * The same vocabulary as the grid — entity, key, scope colour — because the two are two
- * clicks apart and a reader who learns one should not have to learn the other.
- */
+/* What a role carries, in the modal. Same vocabulary as the grid: entity, key, scope. */
 .fp-perms {
     color: var(--gray-950);
 }
@@ -1147,11 +1142,7 @@ label.fp-single-row:hover {
     gap: 0.3rem;
 }
 
-/*
- * Tinted from `--fp-scope`, which the `fp-scope-*` classes already set. A chip states a
- * fact rather than offering a choice, so it is outlined and quiet: nothing here is a
- * control, and anything that looked like one would invite a click that does nothing.
- */
+/* Outlined and quiet: a chip states a fact, and nothing here is a control. */
 .fp-perms-chip {
     font-size: 0.75rem;
     line-height: 1.5;

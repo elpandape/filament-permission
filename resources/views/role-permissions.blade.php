@@ -1,7 +1,4 @@
-{{--
-    What a role carries, and only that. The grid elsewhere draws the whole catalogue and
-    marks what is granted; here an empty box would be noise, so there are none.
---}}
+{{-- What a role carries, and only that: no empty boxes. --}}
 
 <div class="fp-perms">
     @forelse ($groups as $group)
