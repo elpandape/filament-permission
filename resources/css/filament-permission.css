@@ -783,11 +783,24 @@ label.fp-single-row:hover {
      */
     .fp-toolbar .fi-btn,
     .fp-toolbar .fi-link {
+        /* `display` before `align-items`, because an action written as a link is not a flex
+           container: given a height and told to centre, it kept its text against the top of
+           the box — 9px above the neighbour it shares a row with. */
+        display: flex;
         inline-size: 100%;
         min-block-size: 2.25rem;
         align-items: center;
         justify-content: center;
         white-space: nowrap;
+    }
+
+    /*
+     * The label of a link action carries `align-self: baseline`, which outranks whatever the
+     * button aligns its items to. Alone on a line 36px tall it lands against the top, 9px
+     * above the label of the button it shares a row with.
+     */
+    .fp-toolbar .fi-link-label {
+        align-self: center;
     }
 
     /*
@@ -819,6 +832,9 @@ label.fp-single-row:hover {
         block-size: 2.25rem;
         padding-inline: 0;
         font-size: 0;
+        /* The button keeps a gap between its icon and its label, and the label is still
+           there at no size at all — so the icon sat 4px left of centre. */
+        gap: 0;
     }
 
     .fp-toolbar > :nth-child(2) .fi-icon,
@@ -960,6 +976,10 @@ label.fp-single-row:hover {
         /* A named grey, not `currentColor`: inside a cell that resolves to whatever the
            band tinted, and an amber track at 20% reads as half switched on. */
         background-color: color-mix(in oklab, var(--gray-500) 55%, transparent);
+        /* Filament draws the tick as a background image on the input. `appearance: none`
+           takes away the box the browser draws and leaves that image, which then rode
+           along inside the track. */
+        background-image: none;
         transition: background-color 0.15s ease;
     }
 

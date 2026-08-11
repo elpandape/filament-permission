@@ -7,6 +7,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.4.1] - 2026-08-11
+
+### Fixed
+
+- **The switch carried a tick inside its knob.** Filament draws a checkbox's tick as a
+  background image on the input, and `appearance: none` takes away the box the browser draws
+  while leaving that image behind — so it rode along inside the track.
+- **The chevron sat 4px left of centre in its button.** The button keeps a gap between its
+  icon and its label, and the label is still there at no size at all, so the gap went on
+  separating the icon from nothing.
+- **«Revoke all» sat 9px above «Grant all».** The label of a link action carries
+  `align-self: baseline`, which outranks whatever the button aligns its items to; alone on a
+  line 36px tall it lands against the top. It is centred explicitly, and the two controls
+  now share a baseline.
+
 ## [1.4.0] - 2026-08-11
 
 ### Changed
