@@ -34,6 +34,14 @@ function fieldHolder(): User
     return User::create(['name' => 'Amaru', 'email' => Str::random(10).'@example.test', 'password' => 'irrelevant']);
 }
 
+function key_of(Role $role): string
+{
+    /** @var scalar $key */
+    $key = $role->getKey();
+
+    return (string) $key;
+}
+
 function fieldRole(string $name, string ...$permissions): Role
 {
     /** @var Role $role */
@@ -44,19 +52,19 @@ function fieldRole(string $name, string ...$permissions): Role
 }
 
 test('a role beyond the editor is offered locked, and the rest are not', function (): void {
-    fieldEditor('security/users.view', 'security/users.update');
+    fieldEditor('security/users.viewAny', 'security/users.view', 'security/users.update');
 
     $within = fieldRole('reader', 'security/users.view');
     $beyond = fieldRole('mighty', 'security/users.forceDelete');
 
     $field = RolesField::make();
 
-    expect($field->isOptionDisabled((string) $beyond->getKey(), 'mighty'))->toBeTrue()
-        ->and($field->isOptionDisabled((string) $within->getKey(), 'reader'))->toBeFalse();
+    expect($field->isOptionDisabled(key_of($beyond), 'mighty'))->toBeTrue()
+        ->and($field->isOptionDisabled(key_of($within), 'reader'))->toBeFalse();
 });
 
 test('saving the form leaves a locked role exactly where it was', function (): void {
-    fieldEditor('security/users.view', 'security/users.update');
+    fieldEditor('security/users.viewAny', 'security/users.view', 'security/users.update');
 
     $within = fieldRole('reader', 'security/users.view');
     $beyond = fieldRole('mighty', 'security/users.forceDelete');
@@ -65,7 +73,7 @@ test('saving the form leaves a locked role exactly where it was', function (): v
     $holder->assignRole($beyond);
 
     livewire(EditUser::class, ['record' => $holder->getKey()])
-        ->fillForm(['roles' => [(string) $within->getKey(), (string) $beyond->getKey()]])
+        ->fillForm(['roles' => [key_of($within), key_of($beyond)]])
         ->call('save')
         ->assertHasNoFormErrors();
 
@@ -74,7 +82,7 @@ test('saving the form leaves a locked role exactly where it was', function (): v
 });
 
 test('a role the editor may hand out can also be taken back', function (): void {
-    fieldEditor('security/users.view', 'security/users.update');
+    fieldEditor('security/users.viewAny', 'security/users.view', 'security/users.update');
 
     $within = fieldRole('reader', 'security/users.view');
 
@@ -90,14 +98,31 @@ test('a role the editor may hand out can also be taken back', function (): void 
 });
 
 test('it says what each role carries, so a name is not the only thing to go on', function (): void {
-    fieldEditor('security/users.view', 'security/users.update');
+    fieldEditor('security/users.viewAny', 'security/users.view', 'security/users.update');
 
     fieldRole('reader', 'security/users.view');
     fieldRole('newborn');
 
     $descriptions = RolesField::make()->getDescriptions();
 
-    expect(implode(' ', array_map(strval(...), $descriptions)))
+    /** @var array<int, string> $lines */
+    $lines = array_map(static fn (mixed $d): string => (string) (is_scalar($d) ? $d : ''), array_values($descriptions));
+
+    expect(implode(' ', $lines))
         ->toContain('carries one permission')
         ->toContain('carries nothing');
+});
+
+test('a locked role smuggled into the request is not attached', function (): void {
+    fieldEditor('security/users.viewAny', 'security/users.view', 'security/users.update');
+
+    $beyond = fieldRole('mighty', 'security/users.forceDelete');
+    $holder = fieldHolder();
+
+    livewire(EditUser::class, ['record' => $holder->getRouteKey()])
+        ->fillForm(['roles' => [key_of($beyond)]])
+        ->call('save')
+        ->assertHasNoFormErrors();
+
+    expect($holder->refresh()->hasRole('mighty'))->toBeFalse();
 });
