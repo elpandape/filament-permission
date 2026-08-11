@@ -781,6 +781,14 @@ What it refuses is the interesting part.
 - Reading the list needs whatever reading the roles screen needs; it asks the resource, so
   the two answers cannot drift apart.
 
+Each row carries two more actions. **What it carries** opens a modal listing what the role
+grants — grouped by entity, tinted by scope, in the same words the grid uses two clicks
+away — and **only** what it grants: the grid draws the whole catalogue and marks what is
+granted, which is the shape for deciding, and this is the shape for being told. A permission
+the catalogue does not declare is listed apart rather than hidden, because that is the one
+thing here worth a second look. **Open the role** goes to its detail screen, and asks the
+same question the roles screen asks about who may read it.
+
 ---
 
 ## Configuration

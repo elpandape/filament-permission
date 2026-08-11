@@ -7,6 +7,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.7.0] - 2026-08-11
+
+### Added
+
+- **Two actions on each row of `RolesRelationManager`.** *What it carries* opens a modal
+  listing what the role grants, grouped by entity and tinted by scope, in the same words
+  the grid uses; *Open the role* goes to its detail screen and asks the same question the
+  roles screen asks about who may read it.
+- **`PermissionMatrixRender::rolePermissions()`** behind that modal. It lists only what the
+  role holds: the grid draws the whole catalogue and marks what is granted, which is the
+  shape for deciding, and a wall of empty boxes would bury the handful that are not. It is
+  walked from the catalogue rather than from the stored names, so an ability keeps the label
+  and the scope it has everywhere else — and a permission the catalogue does not declare is
+  listed apart under its own heading rather than dropped, because that is the one thing in
+  there worth a second look.
+
+
 ## [1.6.0] - 2026-08-11
 
 ### Added

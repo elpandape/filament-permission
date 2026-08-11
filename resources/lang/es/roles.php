@@ -15,6 +15,11 @@ return [
         'attach_heading' => 'Asignar un rol',
         'attach_note' => 'Solo se ofrecen los roles que podrías conceder tú mismo, permiso a permiso.',
         'detach' => 'Quitar',
+        'view' => 'Abrir el rol',
+        'permissions_action' => 'Qué carga',
+        'permissions_heading' => 'Permisos de :role',
+        'no_permissions' => 'Este rol no concede nada todavía. Quien lo tenga entra al panel y no ve ni un recurso.',
+        'close' => 'Cerrar',
         'empty' => 'Esta cuenta no tiene ningún rol.',
     ],
 

@@ -1092,3 +1092,107 @@ label.fp-single-row:hover {
         text-align: start;
     }
 }
+
+/*
+ * What a role carries, in the modal the roles table opens.
+ *
+ * The same vocabulary as the grid — entity, key, scope colour — because the two are two
+ * clicks apart and a reader who learns one should not have to learn the other.
+ */
+.fp-perms {
+    color: var(--gray-950);
+}
+
+.dark .fp-perms {
+    color: var(--gray-50);
+}
+
+.fp-perms-entity {
+    padding-block: 0.7rem;
+    border-block-start: 1px solid color-mix(in oklab, currentColor 8%, transparent);
+}
+
+.fp-perms-entity:first-child {
+    border-block-start: 0;
+    padding-block-start: 0;
+}
+
+.fp-perms-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.6rem;
+    margin-block-end: 0.45rem;
+}
+
+.fp-perms-name {
+    font-size: 0.875rem;
+    font-weight: 600;
+}
+
+.fp-perms-key,
+.fp-perms-count {
+    font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+    font-size: 0.6875rem;
+    color: var(--gray-500);
+}
+
+.fp-perms-key {
+    margin-inline-start: 0.4rem;
+}
+
+.fp-perms-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem;
+}
+
+/*
+ * Tinted from `--fp-scope`, which the `fp-scope-*` classes already set. A chip states a
+ * fact rather than offering a choice, so it is outlined and quiet: nothing here is a
+ * control, and anything that looked like one would invite a click that does nothing.
+ */
+.fp-perms-chip {
+    font-size: 0.75rem;
+    line-height: 1.5;
+    padding: 0.05rem 0.45rem;
+    border-radius: 0.3rem;
+    border: 1px solid color-mix(in oklab, var(--fp-scope) 45%, transparent);
+    background-color: color-mix(in oklab, var(--fp-scope) 12%, transparent);
+}
+
+.fp-perms-orphan {
+    font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+    font-size: 0.6875rem;
+}
+
+.fp-perms-empty {
+    padding-block: 1.5rem;
+    text-align: center;
+    font-size: 0.8125rem;
+    color: var(--gray-500);
+}
+
+.fp-perms-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.15rem 0.9rem;
+    margin-block-start: 0.9rem;
+    padding-block-start: 0.7rem;
+    border-block-start: 1px solid color-mix(in oklab, currentColor 8%, transparent);
+    font-size: 0.6875rem;
+    color: var(--gray-500);
+}
+
+.fp-perms-legend span {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+}
+
+.fp-perms-legend i {
+    inline-size: 0.8rem;
+    block-size: 2px;
+    border-radius: 2px;
+    background-color: var(--fp-scope);
+}

@@ -9,6 +9,7 @@ use ElPandaPe\FilamentPermission\Tests\Fixtures\Policies\RolePolicy;
 use ElPandaPe\FilamentPermission\Tests\Fixtures\Policies\UserPolicy;
 use ElPandaPe\FilamentPermission\Tests\TestCase;
 use Filament\Actions\Testing\TestAction;
+use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Str;
@@ -55,6 +56,26 @@ function roleWith(string $name, string ...$permissions): Role
     $role->givePermissionTo($permissions);
 
     return $role;
+}
+
+/**
+ * What the modal of the «what it carries» action draws.
+ *
+ * Asked of the mounted action rather than read off the page: Filament renders a modal on
+ * the client, so nothing of it reaches the HTML a Livewire test sees, and asserting on
+ * that HTML would be asserting on its absence.
+ */
+function modalOf(User $owner, Role $role): string
+{
+    /** @var RolesRelationManager $component */
+    $component = manager($owner)
+        ->mountAction(TestAction::make('permissions')->table($role))
+        ->instance();
+
+    /** @var Htmlable $content */
+    $content = $component->getMountedAction()?->getModalContent();
+
+    return $content->toHtml();
 }
 
 /** @return Testable<Component> */
@@ -154,4 +175,57 @@ test('nobody attaches or detaches without being allowed to change the record', f
     manager($owner)
         ->assertActionHidden(TestAction::make('attach')->table())
         ->assertActionHidden(TestAction::make('detach')->table(Role::query()->where('name', 'editor')->firstOrFail()));
+});
+
+test('it says what a role carries, only what it carries, and in the words the grid uses', function (): void {
+    editorWho('security/roles.viewAny', 'security/roles.view', 'security/users.update');
+
+    $owner = holder();
+    $owner->assignRole(roleWith('editor', 'security/users.view', 'security/users.forceDelete'));
+
+    expect(modalOf($owner, Role::query()->where('name', 'editor')->firstOrFail()))
+        ->toContain('View record')
+        ->toContain('Permanently delete')
+        ->toContain('security/users')
+        // The grid draws every ability and marks the granted ones; this draws the granted
+        // ones and nothing else, so an ability the role lacks must not be in the markup.
+        ->not->toContain('Create');
+});
+
+test('a permission the catalogue does not declare is listed apart, not hidden', function (): void {
+    editorWho('security/roles.viewAny', 'security/roles.view', 'security/users.update');
+
+    $owner = holder();
+    $role = roleWith('editor');
+    $role->givePermissionTo(Permission::create(['name' => 'left-over.thing', 'guard_name' => 'web']));
+
+    $owner->assignRole($role);
+
+    expect(modalOf($owner, $role))
+        ->toContain('left-over.thing')
+        ->toContain('Outside the catalogue');
+});
+
+test('a role that carries nothing says so instead of showing an empty box', function (): void {
+    editorWho('security/roles.viewAny', 'security/roles.view', 'security/users.update');
+
+    $owner = holder();
+    $owner->assignRole(roleWith('newborn'));
+
+    expect(modalOf($owner, Role::query()->where('name', 'newborn')->firstOrFail()))->toContain('grants nothing yet');
+});
+
+test('the link to the role obeys whoever decides who reads a role', function (): void {
+    editorWho('security/roles.viewAny', 'security/users.update');
+
+    $owner = holder();
+    $owner->assignRole(roleWith('editor'));
+
+    $role = Role::query()->where('name', 'editor')->firstOrFail();
+
+    manager($owner)->assertActionHidden(TestAction::make('view')->table($role));
+
+    editorWho('security/roles.viewAny', 'security/roles.view', 'security/users.update');
+
+    manager($owner)->assertActionVisible(TestAction::make('view')->table($role));
 });

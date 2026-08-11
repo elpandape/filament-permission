@@ -19,6 +19,11 @@ return [
         'attach_heading' => 'Assign a role',
         'attach_note' => 'Only the roles you could grant yourself, permission by permission, are offered.',
         'detach' => 'Remove',
+        'view' => 'Open the role',
+        'permissions_action' => 'What it carries',
+        'permissions_heading' => 'Permissions of :role',
+        'no_permissions' => 'This role grants nothing yet. Whoever holds it reaches the panel and sees no resource at all.',
+        'close' => 'Close',
         'empty' => 'This account holds no role.',
     ],
 

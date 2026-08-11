@@ -103,6 +103,66 @@ final class PermissionMatrixRender
         return $groups;
     }
 
+    /**
+     * What a role carries, grouped the way the grid is read: one line per entity, its
+     * abilities as chips tinted by scope.
+     *
+     * Only what the role holds. The grid elsewhere draws the whole catalogue and marks
+     * what is granted, which is the right shape for deciding; this is the right shape for
+     * being told, and a wall of empty boxes would bury the handful that are not.
+     *
+     * Walked from the catalogue and not from the stored names, so an ability keeps the
+     * label and the scope it has everywhere else. What the catalogue does not know about
+     * is listed after, under its own heading: a permission nothing declares is the one
+     * thing here worth a second look.
+     *
+     * @param  array<int, string>  $held
+     */
+    public static function rolePermissions(PermissionCatalog $catalog, array $held): Htmlable
+    {
+        $groups = [];
+        $total = 0;
+
+        foreach ($catalog->entities() as $entity) {
+            $chips = [];
+
+            foreach ($catalog->abilitiesFor($entity->key) as $ability) {
+                if (! in_array(PermissionKey::for($entity, $ability), $held, strict: true)) {
+                    continue;
+                }
+
+                $chips[] = [
+                    'label' => PermissionLabel::ability($ability->name),
+                    'scope' => AbilityScope::for($ability->name)->value,
+                ];
+            }
+
+            if ($chips === []) {
+                continue;
+            }
+
+            $total += count($chips);
+
+            $groups[] = [
+                'entity' => $entity->label,
+                'key' => $entity->key,
+                'count' => count($chips),
+                'chips' => $chips,
+            ];
+        }
+
+        $orphans = array_values(array_diff($held, $catalog->names()));
+
+        return view('filament-permissions::role-permissions', [
+            'groups' => $groups,
+            'orphans' => $orphans,
+            'total' => $total + count($orphans),
+            'orphanHeading' => trans('filament-permissions::roles.sections.orphaned'),
+            'empty' => trans('filament-permissions::roles.relation.no_permissions'),
+            'legend' => self::legendScopes(),
+        ]);
+    }
+
     /** @param  array<int, Ability>  $columns */
     public static function gridHead(array $columns, ?string $groupShow = null): Htmlable
     {
@@ -319,6 +379,20 @@ final class PermissionMatrixRender
         }
 
         return view('filament-permissions::scope-legend', ['scopes' => $scopes]);
+    }
+
+    /**
+     * @return array<int, array{scope: string, label: string}>
+     */
+    private static function legendScopes(): array
+    {
+        $legend = [];
+
+        foreach (AbilityScope::ordered() as $scope) {
+            $legend[] = ['scope' => $scope->value, 'label' => PermissionLabel::scopeCaption($scope)];
+        }
+
+        return $legend;
     }
 
     /**

@@ -6,13 +6,18 @@ namespace ElPandaPe\FilamentPermission\Filament\RelationManagers;
 
 use ElPandaPe\FilamentPermission\Authorization\AssignableRole;
 use ElPandaPe\FilamentPermission\Authorization\PrivilegedRole;
+use ElPandaPe\FilamentPermission\Catalog\PermissionCatalog;
 use ElPandaPe\FilamentPermission\Filament\Resources\Roles\RoleResource;
+use ElPandaPe\FilamentPermission\Filament\Resources\Roles\Schemas\PermissionMatrixRender;
+use Filament\Actions\Action;
 use Filament\Actions\AttachAction;
 use Filament\Actions\DetachAction;
 use Filament\Forms\Components\Select;
 use Filament\Resources\RelationManagers\RelationManager;
+use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
+use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Gate;
@@ -106,6 +111,30 @@ class RolesRelationManager extends RelationManager
                     ->visible(fn (): bool => Gate::allows('update', $this->getOwnerRecord())),
             ])
             ->recordActions([
+                // Reading what a role carries without leaving the person's ficha, because
+                // that is the question this table raises and the answer is two clicks away
+                // otherwise. Only what the role holds is listed: the grid on the role's own
+                // screen draws the whole catalogue and marks what is granted, which is the
+                // shape for deciding, and this is the shape for being told.
+                Action::make('permissions')
+                    ->label(trans('filament-permissions::roles.relation.permissions_action'))
+                    ->icon(Heroicon::OutlinedListBullet)
+                    ->color('gray')
+                    ->modalHeading(fn (Model $record): string => trans('filament-permissions::roles.relation.permissions_heading', ['role' => $this->nameOf($record)]))
+                    ->modalContent(fn (Model $record): Htmlable => PermissionMatrixRender::rolePermissions(
+                        PermissionCatalog::discovered(),
+                        $this->permissionsOf($record),
+                    ))
+                    ->modalSubmitAction(false)
+                    ->modalCancelActionLabel(trans('filament-permissions::roles.relation.close')),
+                Action::make('view')
+                    ->label(trans('filament-permissions::roles.relation.view'))
+                    ->icon(Heroicon::OutlinedArrowTopRightOnSquare)
+                    ->color('gray')
+                    ->url(fn (Model $record): string => RoleResource::getUrl('view', ['record' => $record]))
+                    // The roles screen decides who reads a role; this only carries them
+                    // there, so it asks the same question rather than a second one.
+                    ->visible(fn (Model $record): bool => RoleResource::canView($record)),
                 DetachAction::make()
                     ->label(trans('filament-permissions::roles.relation.detach'))
                     // The privileged role is the way back in, and a way back in that can be
@@ -139,6 +168,22 @@ class RolesRelationManager extends RelationManager
         }
 
         return $keys;
+    }
+
+    /**
+     * @return array<int, string>
+     */
+    private function permissionsOf(Model $record): array
+    {
+        // Read through the contract rather than off the model: which class a role is comes
+        // from spatie's configuration, and the analyser only knows the base model.
+        /** @var RoleContract&Model $role */
+        $role = $record;
+
+        /** @var array<int, string> $names */
+        $names = $role->permissions()->pluck('name')->all();
+
+        return $names;
     }
 
     private function nameOf(Model $record): string
