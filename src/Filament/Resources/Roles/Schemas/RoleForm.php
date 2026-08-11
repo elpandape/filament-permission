@@ -122,7 +122,11 @@ final class RoleForm
 
         $components[] = Flex::make(self::toolbar($catalog, $grantable))
             ->verticalAlignment(VerticalAlignment::Center)
-            ->extraAttributes(['class' => 'fp-toolbar']);
+            // `data-fold` says what the two folding buttons have to work on, and the
+            // stylesheet takes them off a wide screen when the answer is «rows»: a row
+            // folds only where it is drawn as a card, which is a narrow screen, so on a
+            // wide one they would be two buttons that move nothing.
+            ->extraAttributes(['class' => 'fp-toolbar', 'data-fold' => self::foldable($catalog, $grantable)]);
 
         $components[] = Tabs::make(trans('filament-permissions::roles.tabs.origin_aria_label'))
             ->tabs(self::tabs($catalog, $grantable));
@@ -178,7 +182,12 @@ final class RoleForm
         $tabs = [];
 
         foreach (EntityOrigin::cases() as $origin) {
+            // Two lists, because they stopped being the same one: `$cards` is what folds
+            // and what `collapseByDefault()` counts, `$content` is what the tab draws. The
+            // grid is in the second and not the first — it has no card to fold any more,
+            // and its entities fold one by one on a narrow screen instead.
             $cards = [];
+            $content = [];
             $entities = [];
             $offered = 0;
 
@@ -214,15 +223,17 @@ final class RoleForm
             );
 
             if ($multi !== [] && PermissionMatrixLayout::drawsGrid($origin)) {
-                $cards[] = self::gridCard($origin, $multi);
+                $content = [...$content, ...self::grid($multi)];
             } else {
                 foreach ($multi as $row) {
-                    $cards[] = self::card($row['entity'], $row['abilities'], self::optionsFrom($row['entity'], $row['abilities']));
+                    $card = self::card($row['entity'], $row['abilities'], self::optionsFrom($row['entity'], $row['abilities']));
+                    $cards[] = $card;
+                    $content[] = $card;
                 }
             }
 
             if ($split['single'] !== []) {
-                $cards[] = self::gatheredCard(
+                $gathered = self::gatheredCard(
                     $origin,
                     array_map(
                         fn (Entity $entity): array => [
@@ -232,17 +243,26 @@ final class RoleForm
                         $split['single'],
                     ),
                 );
+
+                $cards[] = $gathered;
+                $content[] = $gathered;
             }
 
             PermissionMatrixCollapse::collapseByDefault($cards);
 
+            $offerable_ = array_values($offerable);
+
             $tabs[] = Tab::make(PermissionLabel::origin($origin))
                 ->key($origin->value)
-                ->badge($offered)
+                // Granted over offered, not offered alone. The card that used to say this
+                // is gone, and it is the one number on the screen that answers «how much of
+                // this does the role have» without opening anything.
+                ->badge(fn (Get $get): string => self::gridGrantedCount($get, $offerable_).'/'.$offered)
+                ->badgeColor(fn (Get $get): string => PermissionMatrixLayout::badgeColor(self::gridGrantedCount($get, $offerable_), $offered))
                 ->badgeTooltip(trans('filament-permissions::roles.tooltips.grantable_in_group'))
                 ->extraAttributes(PermissionMatrixLayout::tabMatchAttributes($origin->value, $entities))
                 ->columns(2)
-                ->schema($cards);
+                ->schema($content);
         }
 
         return $tabs;
@@ -279,37 +299,36 @@ final class RoleForm
             ]);
     }
 
-    /** @param  array<int, array{entity: Entity, abilities: array<int, Ability>}>  $rows */
-    private static function gridCard(EntityOrigin $origin, array $rows): Section
+    /**
+     * The grid, as components the tab holds directly.
+     *
+     * No wrapper of any kind: a `Section` put a card headed «Resources» inside a tab headed
+     * «Resources» and gave it a fold that did what the toolbar already does, and a `Group`
+     * cannot carry the one thing the card was still good for — hiding the lot when a search
+     * matches nothing in it. The head carries that itself, and the rows always did.
+     *
+     * @param  array<int, array{entity: Entity, abilities: array<int, Ability>}>  $rows
+     * @return array<int, Component>
+     */
+    private static function grid(array $rows): array
     {
         $declared = [];
-        $offered = 0;
 
         foreach ($rows as $row) {
             $declared = [...$declared, ...$row['abilities']];
-            $offered += count($row['abilities']);
         }
 
         $columns = PermissionMatrixLayout::columns($declared);
-        $total = count($rows);
 
-        return Section::make(PermissionLabel::origin($origin))
-            ->id(PermissionMatrixLayout::gridCardId($origin))
-            ->collapsible()
-            ->description(trans_choice('filament-permissions::roles.sections.entities', $total, ['count' => $total]))
-            ->afterHeader([self::gridBadge($rows, $offered)])
-            ->extraAlpineAttributes(PermissionMatrixLayout::groupSearchAttributes(array_column($rows, 'entity')))
-            ->compact()
-            ->columnSpanFull()
-            ->columns(1)
-            ->gap(false)
-            ->schema([
-                Text::make(PermissionMatrixRender::gridHead($columns)),
-                ...array_map(
-                    fn (array $row): CheckboxList => self::gridRow($row, $columns),
-                    $rows,
-                ),
-            ]);
+        $show = PermissionMatrixLayout::groupSearchJs(array_column($rows, 'entity'));
+
+        return [
+            Text::make(PermissionMatrixRender::gridHead($columns, $show))->columnSpanFull(),
+            ...array_map(
+                fn (array $row): CheckboxList => self::gridRow($row, $columns)->columnSpanFull(),
+                $rows,
+            ),
+        ];
     }
 
     /**
@@ -337,23 +356,8 @@ final class RoleForm
                 'groups' => PermissionMatrixRender::optionCells($entity, $columns, $row['abilities']),
                 'unoffered' => trans('filament-permissions::roles.grid.unoffered'),
                 'toggle' => trans('filament-permissions::roles.grid.toggle', ['entity' => $entity->label]),
+                'rowId' => PermissionMatrixLayout::rowId($entity),
             ]);
-    }
-
-    /**
-     * @param  array<int, array{entity: Entity, abilities: array<int, Ability>}>  $rows
-     */
-    private static function gridBadge(array $rows, int $total): Text
-    {
-        $cache = null;
-
-        $grantedCount = function (Get $get) use ($rows, &$cache): int {
-            return $cache ??= self::gridGrantedCount($get, $rows);
-        };
-
-        return Text::make(fn (Get $get): string => $grantedCount($get).'/'.$total)
-            ->badge()
-            ->color(fn (Get $get): string => PermissionMatrixLayout::badgeColor($grantedCount($get), $total));
     }
 
     /** @param  array<int, array{entity: Entity, abilities: array<int, Ability>}>  $rows */
@@ -524,6 +528,43 @@ final class RoleForm
     }
 
     /**
+     * What the two folding buttons have to work on: cards, rows, or nothing.
+     *
+     * A card folds at any width. A grid row folds only where it is drawn as one, which is a
+     * narrow screen — so on a wide one a screen with nothing but a grid has two buttons that
+     * move nothing, and the stylesheet takes them away by reading this.
+     *
+     * @param  array<string, string>  $grantable
+     */
+    private static function foldable(PermissionCatalog $catalog, array $grantable): string
+    {
+        $cards = false;
+        $rows = false;
+
+        foreach ($catalog->entities() as $entity) {
+            if (self::abilitiesFor($catalog, $entity, $grantable) === []) {
+                continue;
+            }
+
+            if (count($catalog->abilitiesFor($entity->key)) === 1) {
+                $cards = true;
+
+                continue;
+            }
+
+            PermissionMatrixLayout::drawsGrid($entity->origin)
+                ? $rows = true
+                : $cards = true;
+        }
+
+        return match (true) {
+            $cards => 'cards',
+            $rows => 'rows',
+            default => 'none',
+        };
+    }
+
+    /**
      * @param  array<string, string>  $grantable
      * @return array<int, string>
      */
@@ -547,7 +588,9 @@ final class RoleForm
             }
 
             if (PermissionMatrixLayout::drawsGrid($entity->origin)) {
-                $grids[$entity->origin->value] = PermissionMatrixLayout::gridCardId($entity->origin);
+                // One id per entity now. The grid has no card of its own to fold, and its
+                // rows fold one by one — on a narrow screen, where they are cards.
+                $grids[$entity->key] = PermissionMatrixLayout::rowId($entity);
 
                 continue;
             }

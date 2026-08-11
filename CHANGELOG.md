@@ -7,6 +7,30 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.5.0] - 2026-08-11
+
+### Changed
+
+- **The grid no longer sits in a card of its own.** That card was headed «Resources» inside
+  a tab headed «Resources», and folding it did exactly what the two buttons on the toolbar
+  already do. Its rows are now the tab's own content. Nothing is wrapped in its place: a
+  `Group` cannot carry the one thing the card was still good for — hiding the lot when a
+  search matches nothing in it — so the head carries that itself, and the rows always did.
+- **The tab badge reads granted over offered**, `20/24`, which is what the card that went
+  used to say. It is the one number that answers «how much of this does the role have»
+  without opening anything. The detail screen already read this way.
+- **Folding everything now folds the entities**, one row each, rather than a card holding
+  all of them. `PermissionMatrixLayout::rowId()` names the target.
+- **The two folding buttons come off a wide screen when the only thing that folds is a grid
+  row.** A row folds where it is drawn as a card, which is a narrow screen; on a wide one
+  they would be two buttons that move nothing. A panel with any other card keeps them, as
+  before. Taken away rather than hidden: a button that is only invisible still answers a
+  keyboard.
+
+### Removed
+
+- `RoleForm::gridBadge()`, whose only caller was the card.
+
 ## [1.4.1] - 2026-08-11
 
 ### Fixed

@@ -104,9 +104,9 @@ final class PermissionMatrixRender
     }
 
     /** @param  array<int, Ability>  $columns */
-    public static function gridHead(array $columns): Htmlable
+    public static function gridHead(array $columns, ?string $groupShow = null): Htmlable
     {
-        return view('filament-permissions::permission-grid-head', self::head($columns));
+        return view('filament-permissions::permission-grid-head', [...self::head($columns), 'groupShow' => $groupShow]);
     }
 
     /**
@@ -151,7 +151,7 @@ final class PermissionMatrixRender
      * @param  array<int, array{entity: Entity, abilities: array<int, Ability>}>  $rows
      * @param  array<int, string>  $held
      */
-    public static function entryGrid(array $rows, array $held): Htmlable
+    public static function entryGrid(array $rows, array $held, ?string $groupShow = null): Htmlable
     {
         $declared = [];
 
@@ -177,11 +177,13 @@ final class PermissionMatrixRender
                 'show' => PermissionMatrixLayout::searchJs($entity),
                 'groups' => self::entryCells($entity, $columns, $row['abilities'], $held),
                 'toggle' => trans('filament-permissions::roles.grid.toggle', ['entity' => $entity->label]),
+                'rowId' => PermissionMatrixLayout::rowId($entity),
             ];
         }
 
         return view('filament-permissions::permission-grid', [
             ...self::head($columns),
+            'groupShow' => $groupShow,
             'rows' => $entries,
             'undeclared' => trans('filament-permissions::roles.grid.undeclared'),
         ]);

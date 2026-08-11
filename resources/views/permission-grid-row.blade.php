@@ -30,7 +30,7 @@
         x-data="checkboxListFormComponent({ livewireId: {{ Js::from($field->getLivewire()->getId()) }} })"
         class="fi-fo-checkbox-list"
     >
-        <div class="fp-grid-row" x-data="{ fpOpen: true }" x-bind:class="fpOpen || 'fp-grid-row-shut'">
+        <div class="fp-grid-row" x-data="{ fpOpen: true }" x-bind:class="fpOpen || 'fp-grid-row-shut'" x-on:collapse-section.window="$event.detail.id === '{{ $rowId }}' && (fpOpen = false)" x-on:expand-section.window="$event.detail.id === '{{ $rowId }}' && (fpOpen = true)">
             <div class="fp-grid-lead">
                 <button
                     type="button"

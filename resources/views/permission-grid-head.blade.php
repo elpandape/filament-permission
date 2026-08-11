@@ -3,7 +3,7 @@
     and Blade keeps the newlines of the source.
 --}}
 
-<div class="fp-grid-row fp-grid-head">
+<div class="fp-grid-row fp-grid-head"@if (($groupShow ?? null) !== null) x-show="{{ $groupShow }}"@endif>
     <div class="fp-grid-lead">
         <span class="fp-grid-caption">{{ $entityCaption }}</span>
         <span class="fp-grid-caption fp-grid-caption-end">{{ $grantedCaption }}</span>

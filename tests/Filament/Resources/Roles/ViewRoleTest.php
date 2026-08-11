@@ -210,7 +210,6 @@ test('entities that declare a single ability are gathered into one card per orig
     $role->givePermissionTo('reports.view');
 
     livewire(ViewRole::class, ['record' => $role->getKey()])
-        ->assertSeeHtml('id="permission-card-grid-resource"')
         ->assertSeeHtml('id="permission-card-group-page"')
         ->assertSeeHtml('id="permission-card-group-widget"')
         ->assertDontSeeHtml('id="permission-card-shop/orders"')
@@ -312,8 +311,8 @@ test('every card in the matrix is collapsible and carries a stable id', function
     $role = Role::create(['name' => 'editor', 'guard_name' => 'web']);
 
     livewire(ViewRole::class, ['record' => $role->getKey()])
-        ->assertSeeHtml('id="permission-card-grid-resource"')
-        ->assertSeeHtml('fi-collapsible');
+        ->assertSeeHtml('permission-row-security/users')
+        ->assertDontSeeHtml('id="permission-card-grid-resource"');
 });
 
 test('the matrix carries a client-side search box that never binds to Livewire', function (): void {
@@ -382,7 +381,7 @@ test('the detail draws the same grid as editing, with the same columns and the s
     $role->givePermissionTo('security/users.forceDeleteAny');
 
     $page = livewire(ViewRole::class, ['record' => $role->getKey()])
-        ->assertSeeHtml('id="permission-card-grid-resource"')
+        ->assertDontSeeHtml('id="permission-card-grid-resource"')
         ->assertSeeHtml('fp-grid-scroll')
         ->assertSeeHtml('data-ability="forceDeleteAny" data-bulk="true"')
         ->assertSeeHtml('data-ability="viewAny" data-bulk="false"')

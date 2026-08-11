@@ -110,11 +110,37 @@ final class PermissionMatrixLayout
      * @param  array<int, Entity>  $entities
      * @return array<string, string>
      */
+    /**
+     * What a grid row answers to when the toolbar folds everything.
+     *
+     * It is not `cardId()`: that one names a card of an entity's own, and a grid row is a
+     * row. They would collide the day a panel drew the same entity both ways.
+     */
+    public static function rowId(Entity $entity): string
+    {
+        return 'permission-row-'.$entity->key;
+    }
+
+    /**
+     * @param  array<int, Entity>  $entities
+     * @return array<string, string>
+     */
     public static function groupSearchAttributes(array $entities): array
+    {
+        return ['x-show' => self::groupSearchJs($entities)];
+    }
+
+    /**
+     * The same condition on its own, for the views that carry it themselves rather than
+     * through a component's attributes.
+     *
+     * @param  array<int, Entity>  $entities
+     */
+    public static function groupSearchJs(array $entities): string
     {
         $needles = Js::from(array_map(self::searchableText(...), $entities));
 
-        return ['x-show' => "query.length === 0 || {$needles}.some((needle) => needle.includes(query.toLowerCase()))"];
+        return "query.length === 0 || {$needles}.some((needle) => needle.includes(query.toLowerCase()))";
     }
 
     public static function badgeColor(int $granted, int $total): string

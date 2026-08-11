@@ -679,6 +679,20 @@ label.fp-single-row:hover {
 }
 
 /*
+ * The two folding buttons come off a wide screen when the only thing that folds is a grid
+ * row, because a row folds only where it is drawn as a card — which is a narrow screen.
+ * Taken away rather than hidden: a button that is only invisible still answers a keyboard.
+ */
+@media (min-width: 640px) {
+    .fp-toolbar[data-fold="rows"] > :nth-child(2),
+    .fp-toolbar[data-fold="rows"] > :nth-child(3),
+    .fp-toolbar[data-fold="none"] > :nth-child(2),
+    .fp-toolbar[data-fold="none"] > :nth-child(3) {
+        display: none;
+    }
+}
+
+/*
  * The search box is capped so it does not eat a wide toolbar. Kept here rather than in a
  * `style` attribute so that the narrow layout can lift it — see the media query below.
  */

@@ -250,7 +250,8 @@ test('the resources tab is a grid, whose columns carry the short word and keep t
     $role = Role::create(['name' => 'editor', 'guard_name' => 'web']);
 
     $page = livewire(EditRole::class, ['record' => $role->getKey()])
-        ->assertSeeHtml('id="permission-card-grid-resource"')
+        ->assertSeeHtml('fp-grid-head')
+        ->assertDontSeeHtml('id="permission-card-grid-resource"')
         ->assertSeeHtml('data-ability="forceDeleteAny"')
         ->assertSeeHtml('title="Permanently delete in bulk"');
 
@@ -295,7 +296,7 @@ test('the grid rows are the entities, each one still a checkbox list of its own'
     $role = Role::create(['name' => 'editor', 'guard_name' => 'web']);
 
     livewire(EditRole::class, ['record' => $role->getKey()])
-        ->assertSeeHtml('id="permission-card-grid-resource"')
+        ->assertSeeHtml('class="fp-grid-row"')
         ->assertSee('security/users')
         ->assertSee('security/roles')
         ->fillForm(['permissions' => ['security/users' => ['security/users.view'], 'security/roles' => []]])
@@ -638,8 +639,8 @@ test('every card in the matrix is collapsible and carries a stable id', function
     $role = Role::create(['name' => 'editor', 'guard_name' => 'web']);
 
     livewire(EditRole::class, ['record' => $role->getKey()])
-        ->assertSeeHtml('id="permission-card-grid-resource"')
-        ->assertSeeHtml('fi-collapsible');
+        ->assertSeeHtml('permission-row-security/users')
+        ->assertDontSeeHtml('id="permission-card-grid-resource"');
 });
 
 test('the matrix carries a client-side search box that never binds to Livewire', function (): void {
@@ -715,7 +716,6 @@ test('entities that declare a single ability are gathered into one card per orig
     $role = Role::create(['name' => 'editor', 'guard_name' => 'web']);
 
     livewire(EditRole::class, ['record' => $role->getKey()])
-        ->assertSeeHtml('id="permission-card-grid-resource"')
         ->assertSeeHtml('id="permission-card-group-page"')
         ->assertSeeHtml('id="permission-card-group-widget"')
         ->assertDontSeeHtml('id="permission-card-shop/orders"')
@@ -787,7 +787,7 @@ test('the collapse-all button addresses the gathered card and the grid alike', f
     $page = livewire(EditRole::class, ['record' => $role->getKey()]);
 
     expect($page->html())->toContain('permission-card-group-page')
-        ->and($page->html())->toContain('permission-card-grid-resource');
+        ->and($page->html())->toContain('permission-row-shop/orders');
 });
 
 test('a row tally counts what the role already grants out of what the editor can offer', function (): void {

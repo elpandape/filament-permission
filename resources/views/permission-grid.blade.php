@@ -3,7 +3,7 @@
     substring and Blade keeps the newlines of the source.
 --}}
 
-<div class="fp-grid-scroll">
+<div class="fp-grid-scroll"@if (($groupShow ?? null) !== null) x-show="{{ $groupShow }}"@endif>
     @include('filament-permissions::permission-grid-head', [
         'head' => $head,
         'entityCaption' => $entityCaption,
@@ -13,7 +13,7 @@
     ])
 
     @foreach ($rows as $row)
-        <div class="fp-grid-row" x-show="{{ $row['show'] }}" x-data="{ fpOpen: true }" x-bind:class="fpOpen || 'fp-grid-row-shut'">
+        <div class="fp-grid-row" x-show="{{ $row['show'] }}" x-data="{ fpOpen: true }" x-bind:class="fpOpen || 'fp-grid-row-shut'" x-on:collapse-section.window="$event.detail.id === '{{ $row['rowId'] }}' && (fpOpen = false)" x-on:expand-section.window="$event.detail.id === '{{ $row['rowId'] }}' && (fpOpen = true)">
             <div class="fp-grid-lead">
                 <button
                     type="button"
